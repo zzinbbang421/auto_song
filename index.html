@@ -171,7 +171,7 @@
 
           <div class="space-y-1.5 text-xs sm:text-sm text-slate-300">
             <div>🎵 선택 곡: <strong id="selectedSongSummary" class="text-white">heavy serenade (03:32)</strong></div>
-            <div>💬 선택 가사: <strong id="selectedLyricSummary" class="text-slate-100">02:20.64 구간</strong></div>
+            <div>💬 선택 가사: <strong id="selectedLyricSummary" class="text-slate-100">02:27.50 구간</strong></div>
             <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
               <span>
                 ⏱️ 가사 시점:
@@ -181,11 +181,11 @@
                   class="font-mono font-bold text-amber-300 underline decoration-amber-400/60 underline-offset-4 hover:text-amber-200 transition"
                   title="클릭해서 가사 시점 직접 수정"
                 >
-                  <span id="offsetReadout">140.64초 (02:20.64)</span> ✎
+                  <span id="offsetReadout">147.5초 (02:27.50)</span> ✎
                 </button>
               </span>
               <span class="opacity-40">|</span>
-              🚀 <strong class="text-emerald-300">미리 재생 시작: <span id="songStartTimeDisplay" class="font-mono">23:57:39</span></strong>
+              🚀 <strong class="text-emerald-300">미리 재생 시작: <span id="songStartTimeDisplay" class="font-mono">23:57:32</span></strong>
             </div>
           </div>
 
@@ -194,8 +194,8 @@
             <input
               type="text"
               id="customOffsetInput"
-              value="02:20.64"
-              placeholder="02:20.64 또는 140.64"
+              value="02:27.50"
+              placeholder="02:27.50 또는 147.5"
               class="w-36 rounded-xl bg-slate-900 border border-white/15 px-3 py-1.5 text-xs sm:text-sm font-mono text-white focus:outline-none focus:border-amber-400"
             />
             <button id="applyOffsetBtn" type="button" class="accent-btn px-3.5 py-1.5 rounded-xl text-xs font-bold text-white">적용</button>
@@ -330,7 +330,7 @@
           <textarea
             id="pasteTextarea"
             rows="4"
-            placeholder="PC 유튜브 [...더보기 → 스크립트 표시] 또는 LRC 가사를 붙여넣으세요.&#10;예) 02:20.64 원하는 가사 줄"
+            placeholder="PC 유튜브 [...더보기 → 스크립트 표시] 또는 LRC 가사를 붙여넣으세요.&#10;예) 02:27.50 원하는 가사 줄"
             class="w-full rounded-2xl bg-black/35 border border-white/15 p-3 text-xs sm:text-sm font-mono text-white placeholder:text-slate-500 focus:outline-none focus:border-violet-400"
           ></textarea>
           <div class="flex items-center justify-between gap-2">
@@ -391,14 +391,14 @@
     const DEFAULT_VIDEO_ID = '6Ycn9qZK09I';
     const DEFAULT_LRC_QUERY = 'heavy serenade';
     const DEFAULT_TRACK_DURATION_SEC = 212;
-    const DEFAULT_LYRIC_SEC = 140.64;
+    const DEFAULT_LYRIC_SEC = 147.5; // 02:27.50
 
     let targetTimestampMs = new Date('2027-01-01T00:00:00+09:00').getTime();
     let currentVideoId = DEFAULT_VIDEO_ID;
     let pendingVideoId = DEFAULT_VIDEO_ID;
     let lastAutoSearchedVideoId = DEFAULT_VIDEO_ID;
     let currentSongTitle = 'heavy serenade (03:32)';
-    let parsedLyrics = [{ time: DEFAULT_LYRIC_SEC, text: '02:20.64 구간' }];
+    let parsedLyrics = [{ time: DEFAULT_LYRIC_SEC, text: '02:27.50 구간' }];
     let selectedLyricIdx = 0;
     let selectedSec = DEFAULT_LYRIC_SEC;
 
@@ -1001,7 +1001,7 @@
     document.getElementById('applyOffsetBtn').addEventListener('click', () => {
       const parsed = parseOffsetInput(document.getElementById('customOffsetInput').value);
       if (parsed === null) {
-        showAlertModal('형식을 확인해 주세요', '02:20.64 또는 140.64처럼 입력해 주세요.', 'bad-offset');
+        showAlertModal('형식을 확인해 주세요', '02:27.50 또는 147.5처럼 입력해 주세요.', 'bad-offset');
         return;
       }
       selectedSec = Number(parsed.toFixed(2));
