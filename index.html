@@ -334,11 +334,16 @@
       <aside id="focusSummaryPanel" class="hidden flex-col justify-between gap-5 glass-panel rounded-3xl p-5 sm:p-6">
         <div class="space-y-4">
           <div class="flex items-center justify-between border-b border-white/10 pb-3">
-            <span class="inline-flex items-center gap-2 text-xs font-bold text-emerald-300">
-              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-              자동재생 대기 중
+            <span id="focusStatusBadge" class="inline-flex items-center gap-2 text-xs font-bold text-emerald-300">
+              <span id="focusStatusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span id="focusStatusText">자동재생 대기 중</span>
             </span>
             <span id="focusShortcutLabel" class="px-2 py-0.5 rounded-full bg-white/10 text-violet-200 text-xs font-semibold">🎆 새해</span>
+          </div>
+
+          <div id="focusCelebrationBox" class="hidden rounded-2xl p-4 border border-amber-300/50 bg-gradient-to-r from-violet-600/35 via-fuchsia-600/35 to-amber-500/35 text-center space-y-1.5">
+            <p id="focusCelebrationTitle" class="text-base sm:text-lg font-black text-white"></p>
+            <p id="focusCelebrationLyric" class="text-xs sm:text-sm text-amber-200 font-semibold leading-snug"></p>
           </div>
 
           <div class="space-y-1">
@@ -457,7 +462,7 @@
       <button id="guideCloseBtn" type="button" class="text-slate-200 hover:text-white px-3 py-1 rounded-xl bg-white/10 text-base font-bold">✕</button>
     </div>
     <p class="text-sm sm:text-base text-violet-200">
-      <a href="https://blog.naver.com/jieungsu/224537453377" target="_blank" rel="noopener noreferrer" class="underline font-semibold text-amber-300 hover:text-amber-200">
+      <a href="https://www.google.com" target="_blank" rel="noopener noreferrer" class="underline font-semibold text-amber-300 hover:text-amber-200">
         블로그에서 자세한 설정법 보기
       </a>
     </p>
@@ -490,9 +495,9 @@
   <script src="https://www.youtube.com/iframe_api"></script>
   <script>
     const DEFAULT_VIDEO_ID = '6Ycn9qZK09I';
-    const DEFAULT_LRC_QUERY = 'heavy serenade';
     const DEFAULT_TRACK_DURATION_SEC = 212;
     const DEFAULT_LYRIC_SEC = 148; // 02:28
+    const PLAYBACK_LEAD_MS = 650; // 플레이어 초기 버퍼링/디코딩 지연 보정 (400~1000ms 조절 가능)
 
     const DEFAULT_LYRICS = [
       { time: 8, text: "We're blooming, yeah we're blooming, baby We're blooming, yeah we're blooming" },
@@ -621,12 +626,22 @@
       updateFullscreenButtonUI();
     }
 
+    function resetFocusStatusUI() {
+      document.getElementById('focusCelebrationBox').classList.add('hidden');
+      const badge = document.getElementById('focusStatusBadge');
+      const dot = document.getElementById('focusStatusDot');
+      const text = document.getElementById('focusStatusText');
+      badge.className = 'inline-flex items-center gap-2 text-xs font-bold text-emerald-300';
+      dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
+      text.textContent = '자동재생 대기 중';
+    }
+
     function updateFullscreenButtonUI() {
       const fsBtn = document.getElementById('fullscreenBtn');
       const fsLabel = document.getElementById('fullscreenBtnLabel');
 
       fsBtn.classList.remove('fullscreen-ready-btn', 'fullscreen-disabled-btn');
-      if (isArmed) {
+      if (isArmed || isFocusMode) {
         fsBtn.classList.add('fullscreen-ready-btn', 'hover:brightness-110', 'active:scale-[0.99]', 'cursor-pointer');
         fsBtn.classList.remove('cursor-not-allowed');
         fsBtn.setAttribute('aria-disabled', 'false');
@@ -639,7 +654,7 @@
       }
     }
 
-    function updateArmButtonUI() {
+    function updateArmButtonUI({ keepFocus = false } = {}) {
       const btn = document.getElementById('armBtn');
       const icon = document.getElementById('armBtnIcon');
       const label = document.getElementById('armBtnLabel');
@@ -651,12 +666,13 @@
         icon.textContent = '🟢';
         label.textContent = '자동재생 대기 중 (해제하려면 클릭)';
         status.innerHTML = '<span class="text-emerald-300 font-semibold">✓ 준비 완료!</span> 미리 재생 시작 시각이 되면 0:00부터 재생합니다.';
+        resetFocusStatusUI();
       } else {
         btn.classList.add('arm-setup-btn');
         icon.textContent = '🔴';
         label.textContent = '설정 중 (클릭하여 자동재생 켜기)';
         status.textContent = '설정 중 상태입니다. 버튼을 눌러 준비 완료(초록색)로 전환하면 대기합니다.';
-        if (isFocusMode) {
+        if (isFocusMode && !keepFocus) {
           setFocusMode(false);
         }
       }
@@ -725,7 +741,7 @@
     });
 
     document.getElementById('fullscreenBtn').addEventListener('click', () => {
-      if (!isArmed) {
+      if (!isArmed && !isFocusMode) {
         showAlertModal('전체화면 안내', '설정 중에는 전체화면이 불가능합니다.', 'fs-setup-blocked');
         return;
       }
@@ -859,6 +875,7 @@
             const iframe = ytPlayer.getIframe && ytPlayer.getIframe();
             if (iframe) {
               iframe.setAttribute('allowfullscreen', '');
+              iframe.setAttribute('webkitallowfullscreen', '');
               iframe.setAttribute('allow', 'autoplay; encrypted-media; fullscreen; picture-in-picture');
             }
             const targetId = pendingVideoId || currentVideoId;
@@ -960,7 +977,6 @@
       document.getElementById('targetTimeDisplay').textContent = targetStr;
       document.getElementById('songStartTimeDisplay').textContent = startStr;
 
-      // 포커스 모드 요약 박스 동기화
       document.getElementById('focusShortcutLabel').textContent = shortcutText;
       document.getElementById('focusTargetTime').textContent = targetStr;
       document.getElementById('focusSongTitle').textContent = currentSongTitle;
@@ -1066,6 +1082,7 @@
       document.getElementById('customDateTime').value = toLocalInputString(ms);
       document.getElementById('shortcutLabel').textContent = labelText;
       document.getElementById('celebrationBanner').classList.add('hidden');
+      resetFocusStatusUI();
       hasCelebrated = false;
       hasTriggeredPlay = false;
       updateSummary();
@@ -1089,7 +1106,6 @@
       document.getElementById('focusLiveClock').textContent = nowHMS;
 
       const diffMs = targetTimestampMs - now;
-      const PLAYBACK_LEAD_MS = 650; // 환경에 따라 400~1000 사이로 조절 (1000 = 1초 일찍 시작)
       const songStartMs = targetTimestampMs - selectedSec * 1000 - PLAYBACK_LEAD_MS;
 
       const clamped = Math.max(0, diffMs);
@@ -1135,16 +1151,27 @@
 
       if (diffMs <= 0 && !hasCelebrated) {
         hasCelebrated = true;
-        document.getElementById('celebrationTitle').textContent = '🎉 설정하신 목표 시각에 도달했습니다!';
+        const titleMsg = '🎉 설정하신 목표 시각에 도달했습니다!';
         const lyricTxt = selectedLyricIdx >= 0 && parsedLyrics[selectedLyricIdx]
           ? `♪ "${parsedLyrics[selectedLyricIdx].text}"`
           : '';
+
+        document.getElementById('celebrationTitle').textContent = titleMsg;
         document.getElementById('celebrationLyric').textContent = lyricTxt;
         document.getElementById('celebrationBanner').classList.remove('hidden');
 
+        document.getElementById('focusCelebrationTitle').textContent = titleMsg;
+        document.getElementById('focusCelebrationLyric').textContent = lyricTxt;
+        document.getElementById('focusCelebrationBox').classList.remove('hidden');
+        document.getElementById('focusStatusBadge').className = 'inline-flex items-center gap-2 text-xs font-bold text-amber-300';
+        document.getElementById('focusStatusDot').className = 'w-2.5 h-2.5 rounded-full bg-amber-300';
+        document.getElementById('focusStatusText').textContent = '🎉 목표 시각 도달!';
+
+        showAutoDismissToast(titleMsg, 5000);
+
         if (isArmed) {
           isArmed = false;
-          updateArmButtonUI();
+          updateArmButtonUI({ keepFocus: true });
         }
       }
     }
