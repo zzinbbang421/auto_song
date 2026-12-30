@@ -76,7 +76,7 @@
       <div class="text-xs sm:text-sm text-amber-100">
         <strong>브라우저 정책으로 소리가 꺼진 채 재생 중일 수 있어요.</strong> 아래 버튼을 눌러 소리를 켜주세요.
       </div>
-      <button id="unmuteNowBtn" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm hover:brightness-110 transition">
+      <button id="unmuteNowBtn" type="button" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm hover:brightness-110 transition">
         🔊 지금 소리 켜기
       </button>
     </div>
@@ -217,6 +217,7 @@
           <input
             id="ytUrlInput"
             type="text"
+            value="https://www.youtube.com/watch?v=g36q0ZLvPPQ"
             placeholder="유튜브 링크 또는 11자리 영상 ID 붙여넣기"
             class="w-full rounded-xl bg-black/35 border border-white/15 px-3 py-2.5 text-xs sm:text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-violet-400"
           />
@@ -234,7 +235,7 @@
         </div>
 
         <p class="text-[11px] text-slate-400 leading-relaxed">
-          ※ LRCLIB 검색·선택을 눌러도 위 영상은 바뀌지 않습니다. 자동재생이 막히면 상단 <strong>지금 소리 켜기</strong>를 눌러주세요.
+          ※ 영상을 적용하면 제목을 자동 정제해 LRCLIB 후보를 검색합니다. 가사 목록을 눌러도 영상은 초기화되지 않습니다.
         </p>
       </section>
 
@@ -299,8 +300,12 @@
 
   <script src="https://www.youtube.com/iframe_api"></script>
   <script>
+    const DEFAULT_VIDEO_ID = 'g36q0ZLvPPQ';
+
     let targetTimestampMs = new Date('2027-01-01T00:00:00+09:00').getTime();
-    let currentVideoId = '';
+    let currentVideoId = DEFAULT_VIDEO_ID;
+    let pendingVideoId = DEFAULT_VIDEO_ID;
+    let lastAutoSearchedVideoId = '';
     let currentSongTitle = '직접 선택한 유튜브 영상';
     let parsedLyrics = [];
     let selectedLyricIdx = -1;
@@ -351,6 +356,27 @@
         return null;
       }
       return null;
+    }
+
+    function cleanYouTubeTitleForLrc(rawTitle) {
+      return (rawTitle || '')
+        .replace(/\[[^\]]*\]|\([^)]*\)/g, ' ')
+        .replace(/\b(official|mv|m\/v|lyrics|lyric|audio|ver\.?|version|hd|4k|live|color coded)\b/gi, ' ')
+        .replace(/['"“”‘’|·/]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function syncTitleToLrclib(force = false) {
+      if (!ytReady || !ytPlayer || typeof ytPlayer.getVideoData !== 'function') return;
+      if (!force && lastAutoSearchedVideoId === currentVideoId) return;
+      const info = ytPlayer.getVideoData();
+      const cleaned = cleanYouTubeTitleForLrc(info && info.title);
+      if (!cleaned) return;
+
+      lastAutoSearchedVideoId = currentVideoId;
+      document.getElementById('lrcSearchInput').value = cleaned;
+      searchLRCLIB(cleaned);
     }
 
     function parseSyncedText(rawText) {
@@ -405,6 +431,7 @@
     window.onYouTubeIframeAPIReady = function () {
       const originUrl = location.origin && location.origin !== 'null' ? location.origin : undefined;
       ytPlayer = new YT.Player('ytPlayer', {
+        videoId: DEFAULT_VIDEO_ID,
         playerVars: {
           playsinline: 1,
           rel: 0,
@@ -414,7 +441,17 @@
         events: {
           onReady: () => {
             ytReady = true;
-            document.getElementById('playerStatus').textContent = '유튜브 링크를 넣어주세요';
+            const targetId = pendingVideoId || currentVideoId;
+            if (targetId && targetId !== DEFAULT_VIDEO_ID) {
+              ytPlayer.loadVideoById({ videoId: targetId, startSeconds: 0 });
+            }
+            document.getElementById('playerStatus').textContent = '영상 준비됨';
+            setTimeout(() => syncTitleToLrclib(false), 600);
+          },
+          onStateChange: (event) => {
+            if (event.data === YT.PlayerState.CUED || event.data === YT.PlayerState.PLAYING) {
+              syncTitleToLrclib(false);
+            }
           },
           onError: (e) => {
             document.getElementById('playerStatus').textContent = `재생 오류(${e.data}) - 다른 영상 시도`;
@@ -432,8 +469,7 @@
       ytPlayer.loadVideoById({ videoId: currentVideoId, startSeconds: 0 });
       setTimeout(() => {
         try {
-          const state = ytPlayer.getPlayerState();
-          if (state !== YT.PlayerState.PLAYING) {
+          if (ytPlayer.getPlayerState() !== YT.PlayerState.PLAYING) {
             ytPlayer.mute();
             ytPlayer.playVideo();
             document.getElementById('autoplayNotice').classList.remove('hidden');
@@ -502,10 +538,10 @@
     async function searchLRCLIB(query) {
       const statusEl = document.getElementById('lrcStatusMsg');
       const resultsEl = document.getElementById('lrcResults');
-      const q = query.trim();
+      const q = (query || '').trim();
       if (!q) return;
 
-      statusEl.textContent = 'LRCLIB 검색 중...';
+      statusEl.textContent = `"${q}" LRCLIB 싱크 가사 검색 중...`;
       statusEl.className = 'text-xs text-slate-300';
       statusEl.classList.remove('hidden');
       resultsEl.innerHTML = '';
@@ -517,7 +553,7 @@
         const syncedList = (Array.isArray(data) ? data : []).filter((item) => item.syncedLyrics);
 
         if (syncedList.length === 0) {
-          statusEl.textContent = '일치하는 싱크 가사가 없습니다. "스크립트 / LRC 붙여넣기" 탭을 이용해 보세요.';
+          statusEl.textContent = '일치하는 싱크 가사가 없습니다. 검색어를 줄이거나 "스크립트 / LRC 붙여넣기" 탭을 이용해 보세요.';
           statusEl.className = 'text-xs text-amber-300';
           return;
         }
@@ -596,7 +632,6 @@
       }
     }
 
-    // 큰 시계 클릭으로 인라인 수정 열기
     function openEditor() {
       document.getElementById('customDateTime').value = toLocalInputString(targetTimestampMs);
       document.getElementById('inlineTargetEditor').classList.remove('hidden');
@@ -687,10 +722,12 @@
         return;
       }
       currentVideoId = vid;
+      pendingVideoId = vid;
       hasTriggeredPlay = false;
       if (ytReady && ytPlayer) {
-        ytPlayer.cueVideoById(vid, 0);
-        document.getElementById('playerStatus').textContent = '영상 준비됨';
+        ytPlayer.loadVideoById({ videoId: vid, startSeconds: 0 });
+        document.getElementById('playerStatus').textContent = '영상 불러오는 중...';
+        setTimeout(() => syncTitleToLrclib(false), 1200);
       }
     });
 
