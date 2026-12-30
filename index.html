@@ -37,7 +37,7 @@
       --accent-glow: rgba(167, 139, 250, 0.35);
     }
     .glass-panel {
-      background: rgba(15, 23, 42, 0.52);
+      background: rgba(15, 23, 42, 0.55);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border: 1px solid rgba(255, 255, 255, 0.12);
@@ -54,19 +54,32 @@
   </style>
 </head>
 <body class="min-h-screen text-slate-100 antialiased relative overflow-x-hidden">
-  <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-6">
+  <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-9 space-y-6">
 
-    <!-- 헤더 -->
-    <header class="space-y-1">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-violet-500/20 text-violet-200 border border-violet-400/30">
-        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-        정시 가사 싱크 타이머
+    <!-- 헤더 + 실시간 현재 시각(초 단위) -->
+    <header class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-violet-500/20 text-violet-200 border border-violet-400/30">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          정시 가사 싱크 타이머
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white mt-1.5">기념일 가사 타이머</h1>
       </div>
-      <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white">기념일 가사 타이머</h1>
-      <p class="text-sm text-slate-300">
-        원하는 날짜·시간을 설정하고 가사를 고르면, <strong>그 가사 시간만큼 미리 재생</strong>해서 정각에 딱 맞춰 들려줍니다.
-      </p>
+      <div class="glass-panel rounded-2xl px-4 py-2.5 flex items-center gap-3 self-start sm:self-auto">
+        <span class="text-xs text-slate-400">현재 시각</span>
+        <span id="liveClockDisplay" class="font-mono text-lg sm:text-xl font-bold text-emerald-300">--:--:--</span>
+      </div>
     </header>
+
+    <!-- 자동재생 차단/무음 폴백 배너 -->
+    <div id="autoplayNotice" class="hidden glass-panel rounded-2xl p-4 border border-amber-400/40 bg-amber-500/15 flex flex-wrap items-center justify-between gap-3">
+      <div class="text-xs sm:text-sm text-amber-100">
+        <strong>브라우저 정책으로 소리가 꺼진 채 재생 중일 수 있어요.</strong> 아래 버튼을 눌러 소리를 켜주세요.
+      </div>
+      <button id="unmuteNowBtn" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm hover:brightness-110 transition">
+        🔊 지금 소리 켜기
+      </button>
+    </div>
 
     <!-- 정각 도달 축하 배너 -->
     <div id="celebrationBanner" class="hidden glass-panel rounded-2xl p-5 border border-amber-300/40 bg-gradient-to-r from-violet-600/25 via-fuchsia-600/25 to-amber-500/25 text-center">
@@ -74,33 +87,61 @@
       <p id="celebrationLyric" class="text-sm sm:text-base text-amber-200 font-medium mt-1"></p>
     </div>
 
-    <!-- 1. 카운트다운 날짜/시간 직접 설정 + 단축키 -->
+    <!-- 1. 큰 시계 패널 (클릭해 바로 수정) + 작은 단축키 -->
     <section class="glass-panel rounded-3xl p-5 sm:p-7 space-y-5">
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-        <!-- 좌측: 카운트다운 숫자 -->
+      <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
+        <!-- 좌측: 큰 카운트다운 시계 & 클릭 수정 -->
         <div class="flex-1 space-y-4">
-          <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-slate-300">
-            <span>목표 시각: <strong id="targetTimeDisplay" class="font-mono text-white">2027-01-01 00:00:00</strong></span>
-            <span id="shortcutLabel" class="px-2 py-0.5 rounded-full bg-white/10 text-violet-200 text-xs font-semibold">직접 설정</span>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-slate-300">
+              <span>목표 시각:</span>
+              <button
+                id="editTargetToggleBtn"
+                type="button"
+                class="font-mono font-bold text-white underline decoration-violet-400/70 underline-offset-4 hover:text-amber-300 transition"
+                title="클릭해서 목표 날짜/시간 바로 수정"
+              >
+                <span id="targetTimeDisplay">2027-01-01 00:00:00</span> ✎
+              </button>
+              <span id="shortcutLabel" class="px-2 py-0.5 rounded-full bg-white/10 text-violet-200 text-xs font-semibold">새해</span>
+            </div>
           </div>
 
-          <div class="grid grid-cols-4 gap-2 sm:gap-4 max-w-xl">
-            <div class="rounded-2xl bg-black/30 border border-white/10 p-3 sm:p-4 text-center">
-              <div id="cdDays" class="font-mono text-2xl sm:text-4xl font-bold text-white">00</div>
+          <!-- 큰 시계 화면 (클릭 시 바로 수정 가능) -->
+          <div
+            id="bigClockBox"
+            class="grid grid-cols-4 gap-2 sm:gap-4 max-w-2xl cursor-pointer group"
+            title="클릭해서 목표 시각을 바로 수정"
+          >
+            <div class="rounded-2xl bg-black/35 border border-white/10 group-hover:border-violet-400/50 p-3 sm:p-5 text-center transition">
+              <div id="cdDays" class="font-mono text-3xl sm:text-5xl font-bold text-white">00</div>
               <div class="text-[11px] sm:text-xs text-slate-400 mt-1">일</div>
             </div>
-            <div class="rounded-2xl bg-black/30 border border-white/10 p-3 sm:p-4 text-center">
-              <div id="cdHours" class="font-mono text-2xl sm:text-4xl font-bold text-white">00</div>
+            <div class="rounded-2xl bg-black/35 border border-white/10 group-hover:border-violet-400/50 p-3 sm:p-5 text-center transition">
+              <div id="cdHours" class="font-mono text-3xl sm:text-5xl font-bold text-white">00</div>
               <div class="text-[11px] sm:text-xs text-slate-400 mt-1">시간</div>
             </div>
-            <div class="rounded-2xl bg-black/30 border border-white/10 p-3 sm:p-4 text-center">
-              <div id="cdMins" class="font-mono text-2xl sm:text-4xl font-bold text-white">00</div>
+            <div class="rounded-2xl bg-black/35 border border-white/10 group-hover:border-violet-400/50 p-3 sm:p-5 text-center transition">
+              <div id="cdMins" class="font-mono text-3xl sm:text-5xl font-bold text-white">00</div>
               <div class="text-[11px] sm:text-xs text-slate-400 mt-1">분</div>
             </div>
-            <div class="rounded-2xl bg-black/30 border border-white/10 p-3 sm:p-4 text-center">
-              <div id="cdSecs" class="font-mono text-2xl sm:text-4xl font-bold text-amber-300">00</div>
+            <div class="rounded-2xl bg-black/35 border border-white/10 group-hover:border-violet-400/50 p-3 sm:p-5 text-center transition">
+              <div id="cdSecs" class="font-mono text-3xl sm:text-5xl font-bold text-amber-300">00</div>
               <div class="text-[11px] sm:text-xs text-slate-400 mt-1">초</div>
             </div>
+          </div>
+
+          <!-- 시계 클릭 시 열리는 인라인 수정바 -->
+          <div id="inlineTargetEditor" class="hidden flex-wrap items-center gap-2 bg-black/40 border border-violet-400/40 rounded-2xl p-3 max-w-2xl">
+            <label for="customDateTime" class="text-xs font-semibold text-violet-200">목표 수정:</label>
+            <input
+              type="datetime-local"
+              id="customDateTime"
+              step="1"
+              class="rounded-xl bg-slate-900 border border-white/15 px-3 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-violet-400"
+            />
+            <button id="applyDateBtn" type="button" class="accent-btn px-3.5 py-1.5 rounded-xl text-xs font-bold text-white">적용</button>
+            <button id="cancelDateBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white/10 text-xs text-slate-300 hover:bg-white/20">닫기</button>
           </div>
 
           <!-- 요약 -->
@@ -110,35 +151,26 @@
             <div>
               ⏱️ 가사 시점: <strong id="offsetReadout" class="font-mono text-amber-300">0초 (00:00)</strong>
               <span class="mx-2 opacity-40">|</span>
-              🚀 <strong class="text-emerald-300">미리 재생 시작 시각: <span id="songStartTimeDisplay" class="font-mono">--:--:--</span></strong>
+              🚀 <strong class="text-emerald-300">미리 재생 시작: <span id="songStartTimeDisplay" class="font-mono">--:--:--</span></strong>
             </div>
+          </div>
+
+          <!-- 작게 모은 단축키 -->
+          <div class="pt-2 flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] text-slate-400 mr-1">단축키:</span>
+            <button type="button" data-shortcut="newyear" class="shortcut-btn px-2.5 py-1 rounded-lg bg-white/10 hover:bg-violet-500/30 border border-white/10 text-[11px] font-semibold text-white transition">🎆 새해</button>
+            <button type="button" data-shortcut="christmas" class="shortcut-btn px-2.5 py-1 rounded-lg bg-white/10 hover:bg-rose-500/30 border border-white/10 text-[11px] font-semibold text-white transition">🎄 크리스마스</button>
+            <button type="button" data-shortcut="tomorrow" class="shortcut-btn px-2.5 py-1 rounded-lg bg-white/10 hover:bg-amber-500/30 border border-white/10 text-[11px] font-semibold text-white transition">🎂 내일 00:00</button>
+            <button type="button" data-shortcut="plus1m" class="shortcut-btn px-2.5 py-1 rounded-lg bg-white/10 hover:bg-emerald-500/30 border border-white/10 text-[11px] font-semibold text-emerald-200 transition">⏱️ 1분 뒤</button>
+            <button type="button" data-shortcut="plus15s" class="shortcut-btn px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/30 text-[11px] font-semibold text-amber-200 transition">⚡ 15초 뒤</button>
           </div>
         </div>
 
-        <!-- 우측: 날짜 직접 입력 & 실행 버튼 -->
+        <!-- 우측: 준비 완료 & 재생 제어 -->
         <div class="w-full lg:w-80 space-y-3 bg-black/25 border border-white/10 rounded-2xl p-4">
-          <div class="space-y-1.5">
-            <label for="customDateTime" class="block text-xs font-semibold text-slate-200">
-              목표 날짜 · 시간 직접 설정
-            </label>
-            <div class="flex gap-2">
-              <input
-                type="datetime-local"
-                id="customDateTime"
-                step="1"
-                class="w-full rounded-xl bg-slate-900/80 border border-white/15 px-3 py-2 text-xs text-white focus:outline-none focus:border-violet-400"
-              />
-              <button
-                id="applyDateBtn"
-                class="shrink-0 px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold text-white transition"
-              >
-                적용
-              </button>
-            </div>
-          </div>
-
           <button
             id="armBtn"
+            type="button"
             class="w-full accent-btn text-white font-bold py-3 px-4 rounded-xl text-sm transition hover:brightness-110 active:scale-[0.99] flex items-center justify-center gap-2"
           >
             <span>🔔</span>
@@ -147,52 +179,31 @@
 
           <button
             id="playNowBtn"
-            class="w-full py-2 px-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 text-xs font-semibold text-slate-100 transition"
+            type="button"
+            class="w-full py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 text-xs font-semibold text-slate-100 transition"
           >
-            ▶ 지금 선택 가사 구간부터 미리 듣기
+            ▶ 지금 선택 가사 구간부터 재생
           </button>
 
           <div class="pt-1 border-t border-white/10">
             <div class="text-[11px] text-slate-400 mb-1.5">싱크 미세 조정 (오프셋 보정)</div>
             <div class="grid grid-cols-4 gap-1.5">
-              <button data-nudge="-5" class="nudge-btn py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-mono text-white transition">-5s</button>
-              <button data-nudge="-1" class="nudge-btn py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-mono text-white transition">-1s</button>
-              <button data-nudge="1" class="nudge-btn py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-mono text-white transition">+1s</button>
-              <button data-nudge="5" class="nudge-btn py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-mono text-white transition">+5s</button>
+              <button type="button" data-nudge="-5" class="nudge-btn py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-mono text-white transition">-5s</button>
+              <button type="button" data-nudge="-1" class="nudge-btn py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-mono text-white transition">-1s</button>
+              <button type="button" data-nudge="1" class="nudge-btn py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-mono text-white transition">+1s</button>
+              <button type="button" data-nudge="5" class="nudge-btn py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-mono text-white transition">+5s</button>
             </div>
           </div>
 
           <p id="armedStatusText" class="text-[11px] text-slate-400 leading-relaxed">
-            준비 완료 버튼을 눌러야 정각에 소리까지 자동 재생됩니다.
+            준비 완료를 누르고 유튜브 영상을 적용해야 정각에 자동 재생됩니다.
           </p>
         </div>
-      </div>
-
-      <!-- 시간 지정 단축키 모음 -->
-      <div class="pt-3 border-t border-white/10 flex flex-wrap items-center gap-2">
-        <span class="text-xs font-semibold text-slate-400 mr-1">시간 지정 단축키:</span>
-        <button data-shortcut="newyear" class="shortcut-btn px-3 py-1.5 rounded-xl bg-white/10 hover:bg-violet-500/30 border border-white/10 text-xs font-semibold text-white transition">
-          🎆 새해 (2027-01-01 00:00)
-        </button>
-        <button data-shortcut="christmas" class="shortcut-btn px-3 py-1.5 rounded-xl bg-white/10 hover:bg-rose-500/30 border border-white/10 text-xs font-semibold text-white transition">
-          🎄 크리스마스 (12-25 00:00)
-        </button>
-        <button data-shortcut="tomorrow" class="shortcut-btn px-3 py-1.5 rounded-xl bg-white/10 hover:bg-amber-500/30 border border-white/10 text-xs font-semibold text-white transition">
-          🎂 내일 00:00 (생일·기념일)
-        </button>
-        <button data-shortcut="plus1m" class="shortcut-btn px-3 py-1.5 rounded-xl bg-white/10 hover:bg-emerald-500/30 border border-white/10 text-xs font-semibold text-emerald-200 transition">
-          ⏱️ 1분 뒤 테스트
-        </button>
-        <button data-shortcut="plus15s" class="shortcut-btn px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/30 text-xs font-semibold text-amber-200 transition">
-          ⚡ 15초 뒤 테스트
-        </button>
       </div>
     </section>
 
     <!-- 2. 유튜브 플레이어 (좌) + LRCLIB 가사 검색 / 복붙 (우) -->
     <main class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-      <!-- 좌측: 유튜브 플레이어 -->
       <section class="lg:col-span-5 glass-panel rounded-3xl p-5 space-y-4">
         <div class="flex items-center justify-between gap-2">
           <h2 class="text-base font-bold text-white flex items-center gap-2">
@@ -211,6 +222,7 @@
           />
           <button
             id="loadYtBtn"
+            type="button"
             class="shrink-0 accent-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white hover:brightness-110 transition"
           >
             적용
@@ -222,26 +234,23 @@
         </div>
 
         <p class="text-[11px] text-slate-400 leading-relaxed">
-          ※ 가사를 검색하거나 클릭해도 <strong>위 유튜브 영상은 바뀌지 않습니다.</strong>
-          만약 "이 동영상을 볼 수 없습니다"가 뜨면 임베드가 허용된 다른 영상(가사 영상·라이브 클립 등) 링크를 넣어주세요.
+          ※ LRCLIB 검색·선택을 눌러도 위 영상은 바뀌지 않습니다. 자동재생이 막히면 상단 <strong>지금 소리 켜기</strong>를 눌러주세요.
         </p>
       </section>
 
-      <!-- 우측: LRCLIB 가사 검색 & 스크립트 복붙 -->
       <section class="lg:col-span-7 glass-panel rounded-3xl p-5 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-white/10">
           <div class="inline-flex p-1 rounded-2xl bg-black/35 border border-white/10 gap-1">
-            <button data-lyric-tab="lrclib" class="lyric-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-white/15 text-white">
+            <button type="button" data-lyric-tab="lrclib" class="lyric-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-white/15 text-white">
               LRCLIB 가사 검색
             </button>
-            <button data-lyric-tab="paste" class="lyric-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-300 hover:text-white">
+            <button type="button" data-lyric-tab="paste" class="lyric-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-300 hover:text-white">
               스크립트 / LRC 붙여넣기
             </button>
           </div>
           <span class="text-[11px] text-slate-400">가사 클릭 → 목표 시각에서 해당 초만큼 미리 재생</span>
         </div>
 
-        <!-- Tab A: LRCLIB 검색 -->
         <div id="panelLrclib" class="space-y-3">
           <div class="flex gap-2">
             <input
@@ -250,10 +259,7 @@
               placeholder="노래 제목이나 가수 검색 (예: IVE Rebel Heart)"
               class="w-full rounded-xl bg-black/35 border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-violet-400"
             />
-            <button
-              id="lrcSearchBtn"
-              class="shrink-0 accent-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white hover:brightness-110 transition"
-            >
+            <button id="lrcSearchBtn" type="button" class="shrink-0 accent-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white hover:brightness-110 transition">
               검색
             </button>
           </div>
@@ -261,7 +267,6 @@
           <div id="lrcResults" class="space-y-2 max-h-44 overflow-y-auto pr-1 hidden"></div>
         </div>
 
-        <!-- Tab B: 붙여넣기 -->
         <div id="panelPaste" class="space-y-3 hidden">
           <textarea
             id="pasteTextarea"
@@ -271,13 +276,12 @@
           ></textarea>
           <div class="flex items-center justify-between gap-2">
             <span id="pasteStatusMsg" class="text-xs text-slate-400"></span>
-            <button id="parsePasteBtn" class="accent-btn px-5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white hover:brightness-110 transition">
+            <button id="parsePasteBtn" type="button" class="accent-btn px-5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white hover:brightness-110 transition">
               변환하기
             </button>
           </div>
         </div>
 
-        <!-- 가사 목록 -->
         <div class="pt-2 border-t border-white/10 space-y-2">
           <div class="flex items-center justify-between">
             <h3 class="text-xs sm:text-sm font-bold text-slate-200">선택 가능한 가사 목록</h3>
@@ -316,6 +320,11 @@
       return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
     }
 
+    function formatHMS(ms) {
+      const d = new Date(ms);
+      return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+
     function formatMMSS(sec) {
       const s = Math.max(0, Math.floor(sec));
       return `${pad(Math.floor(s / 60))}:${pad(s % 60)}`;
@@ -323,7 +332,7 @@
 
     function formatDateTimeKorean(ms) {
       const d = new Date(ms);
-      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${formatHMS(ms)}`;
     }
 
     function extractYouTubeId(input) {
@@ -393,7 +402,6 @@
       return result.sort((a, b) => a.time - b.time);
     }
 
-    // YouTube IFrame API
     window.onYouTubeIframeAPIReady = function () {
       const originUrl = location.origin && location.origin !== 'null' ? location.origin : undefined;
       ytPlayer = new YT.Player('ytPlayer', {
@@ -409,24 +417,38 @@
             document.getElementById('playerStatus').textContent = '유튜브 링크를 넣어주세요';
           },
           onError: (e) => {
-            document.getElementById('playerStatus').textContent = `재생 오류(${e.data}) - 다른 영상 링크를 시도해 주세요`;
+            document.getElementById('playerStatus').textContent = `재생 오류(${e.data}) - 다른 영상 시도`;
           },
         },
       });
     };
 
-    function playFromZero() {
-      if (!ytReady || !ytPlayer || !currentVideoId) return;
+    function triggerAutoPlayFromZero() {
+      if (!ytReady || !ytPlayer || !currentVideoId) {
+        document.getElementById('playerStatus').textContent = '영상 미적용 - 링크를 먼저 적용하세요';
+        return;
+      }
       ytPlayer.unMute();
-      ytPlayer.seekTo(0, true);
-      ytPlayer.playVideo();
+      ytPlayer.loadVideoById({ videoId: currentVideoId, startSeconds: 0 });
+      setTimeout(() => {
+        try {
+          const state = ytPlayer.getPlayerState();
+          if (state !== YT.PlayerState.PLAYING) {
+            ytPlayer.mute();
+            ytPlayer.playVideo();
+            document.getElementById('autoplayNotice').classList.remove('hidden');
+          }
+        } catch (e) {}
+      }, 900);
     }
 
     function playAtSelectedSec() {
-      if (!ytReady || !ytPlayer || !currentVideoId) return;
+      if (!ytReady || !ytPlayer || !currentVideoId) {
+        alert('먼저 유튜브 링크를 넣고 [적용]을 눌러주세요.');
+        return;
+      }
       ytPlayer.unMute();
-      ytPlayer.seekTo(Math.max(0, selectedSec), true);
-      ytPlayer.playVideo();
+      ytPlayer.loadVideoById({ videoId: currentVideoId, startSeconds: Math.max(0, selectedSec) });
     }
 
     function renderLyrics() {
@@ -474,7 +496,7 @@
           ? parsedLyrics[selectedLyricIdx].text
           : '오른쪽에서 가사 줄을 선택해 주세요';
       document.getElementById('targetTimeDisplay').textContent = formatDateTimeKorean(targetTimestampMs);
-      document.getElementById('songStartTimeDisplay').textContent = formatDateTimeKorean(targetTimestampMs - selectedSec * 1000);
+      document.getElementById('songStartTimeDisplay').textContent = formatHMS(targetTimestampMs - selectedSec * 1000);
     }
 
     async function searchLRCLIB(query) {
@@ -500,7 +522,7 @@
           return;
         }
 
-        statusEl.textContent = `${syncedList.length}곡을 찾았습니다. 클릭하면 아래에 가사만 불러옵니다 (영상은 그대로 유지).`;
+        statusEl.textContent = `${syncedList.length}곡을 찾았습니다. 클릭하면 가사만 불러옵니다.`;
         statusEl.className = 'text-xs text-emerald-300';
         resultsEl.classList.remove('hidden');
 
@@ -546,6 +568,8 @@
 
     function tick() {
       const now = Date.now();
+      document.getElementById('liveClockDisplay').textContent = formatHMS(now);
+
       const diffMs = targetTimestampMs - now;
       const songStartMs = targetTimestampMs - selectedSec * 1000;
 
@@ -556,12 +580,9 @@
       document.getElementById('cdMins').textContent = pad(Math.floor((totalSecs % 3600) / 60));
       document.getElementById('cdSecs').textContent = pad(totalSecs % 60);
 
-      // 정각 도달 전 'selectedSec'초 전에 0:00부터 자동 재생 시작!
       if (now >= songStartMs && isArmed && !hasTriggeredPlay) {
         hasTriggeredPlay = true;
-        if (currentVideoId) {
-          playFromZero();
-        }
+        triggerAutoPlayFromZero();
       }
 
       if (diffMs <= 0 && !hasCelebrated) {
@@ -575,11 +596,25 @@
       }
     }
 
-    // 이벤트 연결
+    // 큰 시계 클릭으로 인라인 수정 열기
+    function openEditor() {
+      document.getElementById('customDateTime').value = toLocalInputString(targetTimestampMs);
+      document.getElementById('inlineTargetEditor').classList.remove('hidden');
+      document.getElementById('inlineTargetEditor').classList.add('flex');
+    }
+    document.getElementById('bigClockBox').addEventListener('click', openEditor);
+    document.getElementById('editTargetToggleBtn').addEventListener('click', openEditor);
+    document.getElementById('cancelDateBtn').addEventListener('click', () => {
+      document.getElementById('inlineTargetEditor').classList.add('hidden');
+      document.getElementById('inlineTargetEditor').classList.remove('flex');
+    });
+
     document.getElementById('applyDateBtn').addEventListener('click', () => {
       const val = document.getElementById('customDateTime').value;
       if (!val) return;
       setTarget(new Date(val).getTime(), '직접 설정');
+      document.getElementById('inlineTargetEditor').classList.add('hidden');
+      document.getElementById('inlineTargetEditor').classList.remove('flex');
     });
 
     document.querySelectorAll('.shortcut-btn').forEach((btn) => {
@@ -599,9 +634,9 @@
           d.setHours(0, 0, 0, 0);
           setTarget(d.getTime(), '🎂 내일 00:00');
         } else if (type === 'plus1m') {
-          setTarget(Date.now() + 60000, '⏱️ 1분 뒤 테스트');
+          setTarget(Date.now() + 60000, '⏱️ 1분 뒤');
         } else if (type === 'plus15s') {
-          setTarget(Date.now() + 15000, '⚡ 15초 뒤 테스트');
+          setTarget(Date.now() + 15000, '⚡ 15초 뒤');
           isArmed = true;
           document.getElementById('armBtnLabel').textContent = '자동 재생 대기 중 (해제하려면 클릭)';
           document.getElementById('armedStatusText').innerHTML = '<span class="text-amber-300 font-semibold">⚡ 15초 테스트 대기 중!</span>';
@@ -611,24 +646,27 @@
 
     document.getElementById('armBtn').addEventListener('click', () => {
       isArmed = !isArmed;
+      hasTriggeredPlay = false;
       const label = document.getElementById('armBtnLabel');
       const status = document.getElementById('armedStatusText');
       if (isArmed) {
         label.textContent = '자동 재생 대기 중 (해제하려면 클릭)';
-        status.innerHTML = '<span class="text-emerald-300 font-semibold">✓ 준비 완료!</span> 미리 재생 시작 시각이 되면 0:00부터 자동 재생됩니다.';
+        status.innerHTML = '<span class="text-emerald-300 font-semibold">✓ 준비 완료!</span> 미리 재생 시작 시각이 되면 0:00부터 재생합니다.';
         if (ytReady && ytPlayer && currentVideoId) {
-          ytPlayer.mute();
-          ytPlayer.playVideo();
-          setTimeout(() => {
-            ytPlayer.pauseVideo();
-            ytPlayer.seekTo(0, true);
-            ytPlayer.unMute();
-          }, 250);
+          ytPlayer.cueVideoById(currentVideoId, 0);
         }
       } else {
         label.textContent = '카운트다운 준비 완료 (소리 활성화)';
-        status.textContent = '준비 완료 버튼을 눌러야 정각에 소리까지 자동 재생됩니다.';
+        status.textContent = '준비 완료를 누르고 유튜브 영상을 적용해야 정각에 자동 재생됩니다.';
       }
+    });
+
+    document.getElementById('unmuteNowBtn').addEventListener('click', () => {
+      if (ytReady && ytPlayer) {
+        ytPlayer.unMute();
+        ytPlayer.playVideo();
+      }
+      document.getElementById('autoplayNotice').classList.add('hidden');
     });
 
     document.getElementById('playNowBtn').addEventListener('click', () => playAtSelectedSec());
@@ -649,6 +687,7 @@
         return;
       }
       currentVideoId = vid;
+      hasTriggeredPlay = false;
       if (ytReady && ytPlayer) {
         ytPlayer.cueVideoById(vid, 0);
         document.getElementById('playerStatus').textContent = '영상 준비됨';
@@ -695,7 +734,6 @@
       updateSummary();
     });
 
-    // 초기화
     document.getElementById('customDateTime').value = toLocalInputString(targetTimestampMs);
     updateSummary();
     tick();
