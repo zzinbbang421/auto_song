@@ -1089,7 +1089,8 @@
       document.getElementById('focusLiveClock').textContent = nowHMS;
 
       const diffMs = targetTimestampMs - now;
-      const songStartMs = targetTimestampMs - selectedSec * 1000;
+      const PLAYBACK_LEAD_MS = 650; // 환경에 따라 400~1000 사이로 조절 (1000 = 1초 일찍 시작)
+      const songStartMs = targetTimestampMs - selectedSec * 1000 - PLAYBACK_LEAD_MS;
 
       const clamped = Math.max(0, diffMs);
       const totalSecs = Math.floor(clamped / 1000);
