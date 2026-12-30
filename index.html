@@ -44,11 +44,11 @@
       box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.65);
     }
     .floating-popover {
-      background: rgba(13, 19, 38, 0.96);
+      background: rgba(13, 19, 38, 0.98);
       backdrop-filter: blur(22px);
       -webkit-backdrop-filter: blur(22px);
-      border: 1px solid rgba(167, 139, 250, 0.38);
-      box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(167, 139, 250, 0.45);
+      box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.08);
     }
     .accent-btn {
       background: linear-gradient(135deg, var(--accent-strong), var(--accent));
@@ -110,7 +110,7 @@
               >
                 <span id="targetTimeDisplay">2027-01-01 00:00:00</span> ✎
               </button>
-              <span id="shortcutLabel" class="px-2 py-0.5 rounded-full bg-white/10 text-violet-200 text-xs font-semibold">새해</span>
+              <span id="shortcutLabel" class="px-2 py-0.5 rounded-full bg-white/10 text-violet-200 text-xs font-semibold">🎆 새해</span>
             </div>
           </div>
 
@@ -153,12 +153,12 @@
 
           <!-- 요약 -->
           <div class="space-y-1 text-xs sm:text-sm text-slate-300">
-            <div>🎵 선택 곡: <strong id="selectedSongSummary" class="text-white">아직 선택되지 않음</strong></div>
-            <div>💬 선택 가사: <strong id="selectedLyricSummary" class="text-slate-100">오른쪽에서 가사 줄을 선택해 주세요</strong></div>
+            <div>🎵 선택 곡: <strong id="selectedSongSummary" class="text-white">헤비 세레나데 (03:01)</strong></div>
+            <div>💬 선택 가사: <strong id="selectedLyricSummary" class="text-slate-100">커진 심장 소리를 들어봐</strong></div>
             <div>
-              ⏱️ 가사 시점: <strong id="offsetReadout" class="font-mono text-amber-300">0초 (00:00)</strong>
+              ⏱️ 가사 시점: <strong id="offsetReadout" class="font-mono text-amber-300">141초 (02:21)</strong>
               <span class="mx-2 opacity-40">|</span>
-              🚀 <strong class="text-emerald-300">미리 재생 시작: <span id="songStartTimeDisplay" class="font-mono">--:--:--</span></strong>
+              🚀 <strong class="text-emerald-300">미리 재생 시작: <span id="songStartTimeDisplay" class="font-mono">23:57:39</span></strong>
             </div>
           </div>
 
@@ -173,8 +173,8 @@
           </div>
         </div>
 
-        <!-- 우측: 준비 완료 & 재생 제어 + 붕 떠서 열리는 사용법 팝오버 -->
-        <div class="w-full lg:w-80 space-y-3 bg-black/25 border border-white/10 rounded-2xl p-4 relative">
+        <!-- 우측: 준비 완료 & 재생 제어 + 사용법 버튼 (싱크 미세 조정 제거) -->
+        <div class="w-full lg:w-80 space-y-3 bg-black/25 border border-white/10 rounded-2xl p-4">
           <button
             id="armBtn"
             type="button"
@@ -192,48 +192,20 @@
             ▶ 지금 선택 가사 구간부터 재생
           </button>
 
-          <div class="pt-1 border-t border-white/10">
-            <div class="text-[11px] text-slate-400 mb-1.5">싱크 미세 조정 (오프셋 보정)</div>
-            <div class="grid grid-cols-4 gap-1.5">
-              <button type="button" data-nudge="-5" class="nudge-btn py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-mono text-white transition">-5s</button>
-              <button type="button" data-nudge="-1" class="nudge-btn py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-mono text-white transition">-1s</button>
-              <button type="button" data-nudge="1" class="nudge-btn py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-mono text-white transition">+1s</button>
-              <button type="button" data-nudge="5" class="nudge-btn py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-mono text-white transition">+5s</button>
-            </div>
-          </div>
-
-          <p id="armedStatusText" class="text-[11px] text-slate-400 leading-relaxed">
+          <p id="armedStatusText" class="text-[11px] text-slate-400 leading-relaxed pt-1 border-t border-white/10">
             가사를 눌러도 재생되지 않습니다. 재생 버튼이나 준비 완료 후 정각 대기에서만 시작합니다.
           </p>
 
-          <!-- 박스 아래 사용법 토글 버튼 (레이아웃 안 늘어나게 팝오버 오픈) -->
-          <div class="relative pt-1">
+          <div class="pt-1">
             <button
               id="guideToggleBtn"
               type="button"
-              aria-expanded="false"
+              aria-expanded="true"
               class="w-full flex items-center justify-between px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-violet-100 transition"
             >
               <span>📖 사용법</span>
-              <span id="guideArrow" class="font-mono text-sm transition-transform">▾</span>
+              <span id="guideArrow" class="font-mono text-sm">▴</span>
             </button>
-
-            <div
-              id="guidePopover"
-              class="hidden floating-popover absolute left-0 right-0 top-[calc(100%+8px)] z-40 rounded-2xl p-4 space-y-2.5 text-xs text-slate-200"
-            >
-              <div class="flex items-center justify-between border-b border-white/10 pb-2">
-                <strong class="text-white text-xs">빠른 사용법</strong>
-                <button id="guideCloseBtn" type="button" class="text-slate-400 hover:text-white px-1.5 py-0.5 rounded text-xs">✕</button>
-              </div>
-              <ol class="space-y-1.5 list-decimal list-inside text-[11px] leading-relaxed text-slate-300">
-                <li>큰 시계나 단축키로 목표 시각을 맞춥니다.</li>
-                <li>유튜브 링크를 넣고 <strong class="text-white">적용</strong>(자동 재생 안 됨, 대기만 함).</li>
-                <li>LRCLIB 검색이나 붙여넣기로 가사 줄을 클릭해 시간만 고릅니다.</li>
-                <li><strong class="text-white">준비 완료</strong>를 누르면 <span class="text-emerald-300">미리 재생 시작</span> 시각에 0:00부터 울립니다.</li>
-                <li>구간 확인은 <strong class="text-white">▶ 지금 선택 가사 구간부터 재생</strong>을 누르세요.</li>
-              </ol>
-            </div>
           </div>
         </div>
       </div>
@@ -254,7 +226,7 @@
           <input
             id="ytUrlInput"
             type="text"
-            value="https://www.youtube.com/watch?v=g36q0ZLvPPQ"
+            value="https://youtu.be/xED4wo87QFE?si=ieTS0MnCVIl2nUXC"
             placeholder="유튜브 링크 또는 11자리 영상 ID 붙여넣기"
             class="w-full rounded-xl bg-black/35 border border-white/15 px-3 py-2.5 text-xs sm:text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-violet-400"
           />
@@ -294,7 +266,8 @@
             <input
               id="lrcSearchInput"
               type="text"
-              placeholder="노래 제목이나 가수 검색 (예: IVE Rebel Heart)"
+              value="헤비 세레나데"
+              placeholder="노래 제목이나 가수 검색 (예: 헤비 세레나데)"
               class="w-full rounded-xl bg-black/35 border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-violet-400"
             />
             <button id="lrcSearchBtn" type="button" class="shrink-0 accent-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white hover:brightness-110 transition">
@@ -309,7 +282,7 @@
           <textarea
             id="pasteTextarea"
             rows="4"
-            placeholder="PC 유튜브 [...더보기 → 스크립트 표시] 또는 LRC 가사를 붙여넣으세요.&#10;예) 0:08 듣고 싶은 가사 줄"
+            placeholder="PC 유튜브 [...더보기 → 스크립트 표시] 또는 LRC 가사를 붙여넣으세요.&#10;예) 02:21 커진 심장 소리를 들어봐"
             class="w-full rounded-2xl bg-black/35 border border-white/15 p-3 text-xs sm:text-sm font-mono text-white placeholder:text-slate-500 focus:outline-none focus:border-violet-400"
           ></textarea>
           <div class="flex items-center justify-between gap-2">
@@ -325,18 +298,32 @@
             <h3 class="text-xs sm:text-sm font-bold text-slate-200">선택 가능한 가사 목록</h3>
             <span id="lyricCountBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-white/10 text-slate-300">0줄</span>
           </div>
-          <div id="lyricsContainer" class="space-y-2 max-h-[340px] overflow-y-auto pr-1">
-            <div class="rounded-2xl bg-black/25 border border-white/10 p-6 text-center text-xs text-slate-400">
-              위에서 <strong>LRCLIB 가사 검색</strong>을 실행하거나 <strong>스크립트 / LRC</strong>를 붙여넣어 주세요.
-            </div>
-          </div>
+          <div id="lyricsContainer" class="space-y-2 max-h-[340px] overflow-y-auto pr-1"></div>
         </div>
       </section>
     </main>
   </div>
 
+  <!-- 최상단 고정 사용법 팝오버 (사이트 진입 시 기본으로 펼쳐짐) -->
+  <div
+    id="guidePopover"
+    class="fixed z-[9999] w-80 max-w-[calc(100vw-2rem)] floating-popover rounded-2xl p-4 space-y-2.5 text-xs text-slate-200"
+  >
+    <div class="flex items-center justify-between border-b border-white/10 pb-2">
+      <strong class="text-white text-xs">빠른 사용법</strong>
+      <button id="guideCloseBtn" type="button" class="text-slate-400 hover:text-white px-1.5 py-0.5 rounded text-xs">✕</button>
+    </div>
+    <ol class="space-y-1.5 list-decimal list-inside text-[11px] leading-relaxed text-slate-300">
+      <li>큰 시계나 단축키로 목표 시각을 맞춥니다.</li>
+      <li>유튜브 링크를 넣고 <strong class="text-white">적용</strong>(자동 재생 안 됨, 대기만 함).</li>
+      <li>LRCLIB 검색이나 붙여넣기로 가사 줄을 클릭해 시간만 고릅니다.</li>
+      <li><strong class="text-white">준비 완료</strong>를 누르면 <span class="text-emerald-300">미리 재생 시작</span> 시각에 0:00부터 울립니다.</li>
+      <li>구간 확인은 <strong class="text-white">▶ 지금 선택 가사 구간부터 재생</strong>을 누르세요.</li>
+    </ol>
+  </div>
+
   <!-- 예외 상황 알림창 (중복 방지 커스텀 모달) -->
-  <div id="customAlertModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+  <div id="customAlertModal" class="hidden fixed inset-0 z-[10000] flex items-center justify-center bg-black/65 backdrop-blur-sm p-4">
     <div class="glass-panel w-full max-w-md rounded-3xl p-6 border border-amber-400/40 space-y-4">
       <div class="flex items-center gap-2 text-amber-300 font-bold text-base">
         <span>⚠️</span>
@@ -353,16 +340,20 @@
 
   <script src="https://www.youtube.com/iframe_api"></script>
   <script>
-    const DEFAULT_VIDEO_ID = 'g36q0ZLvPPQ';
+    const DEFAULT_VIDEO_ID = 'xED4wo87QFE';
+    const DEFAULT_LRC_QUERY = '헤비 세레나데';
+    const DEFAULT_TRACK_DURATION_SEC = 181; // 3분 1초
+    const DEFAULT_LYRIC_TEXT = '커진 심장 소리를 들어봐';
+    const DEFAULT_LYRIC_SEC = 141; // 2분 21초
 
     let targetTimestampMs = new Date('2027-01-01T00:00:00+09:00').getTime();
     let currentVideoId = DEFAULT_VIDEO_ID;
     let pendingVideoId = DEFAULT_VIDEO_ID;
-    let lastAutoSearchedVideoId = '';
-    let currentSongTitle = '직접 선택한 유튜브 영상';
-    let parsedLyrics = [];
-    let selectedLyricIdx = -1;
-    let selectedSec = 0;
+    let lastAutoSearchedVideoId = DEFAULT_VIDEO_ID; // 초기 로드 시 중복 제목 검색 방지
+    let currentSongTitle = '헤비 세레나데 (03:01)';
+    let parsedLyrics = [{ time: DEFAULT_LYRIC_SEC, text: DEFAULT_LYRIC_TEXT }];
+    let selectedLyricIdx = 0;
+    let selectedSec = DEFAULT_LYRIC_SEC;
 
     let isArmed = false;
     let hasTriggeredPlay = false;
@@ -396,13 +387,27 @@
       return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${formatHMS(ms)}`;
     }
 
-    // 사용법 화살표 팝오버 제어
+    // 최상단 고정 사용법 팝오버 제어 (기본으로 내려와 있음)
     const guideToggleBtn = document.getElementById('guideToggleBtn');
     const guidePopover = document.getElementById('guidePopover');
     const guideArrow = document.getElementById('guideArrow');
     const guideCloseBtn = document.getElementById('guideCloseBtn');
 
+    function positionGuidePopover() {
+      const rect = guideToggleBtn.getBoundingClientRect();
+      const width = Math.min(320, window.innerWidth - 32);
+      const left = Math.min(
+        Math.max(16, rect.right - width),
+        window.innerWidth - width - 16
+      );
+      const top = Math.min(rect.bottom + 8, window.innerHeight - 240);
+      guidePopover.style.width = `${width}px`;
+      guidePopover.style.left = `${left}px`;
+      guidePopover.style.top = `${Math.max(16, top)}px`;
+    }
+
     function setGuideOpen(open) {
+      if (open) positionGuidePopover();
       guidePopover.classList.toggle('hidden', !open);
       guideToggleBtn.setAttribute('aria-expanded', String(open));
       guideArrow.textContent = open ? '▴' : '▾';
@@ -417,6 +422,12 @@
       e.stopPropagation();
       setGuideOpen(false);
     });
+    window.addEventListener('resize', () => {
+      if (!guidePopover.classList.contains('hidden')) positionGuidePopover();
+    });
+    window.addEventListener('scroll', () => {
+      if (!guidePopover.classList.contains('hidden')) positionGuidePopover();
+    }, { passive: true });
     document.addEventListener('click', (e) => {
       if (!guidePopover.classList.contains('hidden') && !guidePopover.contains(e.target) && !guideToggleBtn.contains(e.target)) {
         setGuideOpen(false);
@@ -475,7 +486,7 @@
 
       lastAutoSearchedVideoId = currentVideoId;
       document.getElementById('lrcSearchInput').value = cleaned;
-      searchLRCLIB(cleaned);
+      searchLRCLIB(cleaned, { autoSelectPreset: false });
     }
 
     function parseSyncedText(rawText) {
@@ -545,10 +556,9 @@
               ytPlayer.cueVideoById({ videoId: targetId, startSeconds: 0 });
             }
             document.getElementById('playerStatus').textContent = '영상 준비됨 (재생 대기)';
-            setTimeout(() => syncTitleToLrclib(false), 600);
           },
           onStateChange: (event) => {
-            if (event.data === YT.PlayerState.CUED) {
+            if (event.data === YT.PlayerState.CUED && currentVideoId !== DEFAULT_VIDEO_ID) {
               syncTitleToLrclib(false);
             }
           },
@@ -635,7 +645,41 @@
       document.getElementById('songStartTimeDisplay').textContent = formatHMS(targetTimestampMs - selectedSec * 1000);
     }
 
-    async function searchLRCLIB(query) {
+    function applyLrclibTrack(item, { targetLyricText = '', targetLyricSec = null } = {}) {
+      const lines = parseSyncedText(item.syncedLyrics);
+      if (lines.length === 0) return;
+      currentSongTitle = `${item.artistName ? item.artistName + ' - ' : ''}${item.trackName || '제목 없음'}`.trim();
+      parsedLyrics = lines;
+
+      let chosenIdx = 0;
+      if (targetLyricText) {
+        const compactTarget = targetLyricText.replace(/\s+/g, '');
+        const foundIdx = lines.findIndex((line) => line.text.replace(/\s+/g, '').includes(compactTarget));
+        if (foundIdx !== -1) chosenIdx = foundIdx;
+      } else if (typeof targetLyricSec === 'number') {
+        let bestDiff = Infinity;
+        lines.forEach((line, idx) => {
+          const diff = Math.abs(line.time - targetLyricSec);
+          if (diff < bestDiff) {
+            bestDiff = diff;
+            chosenIdx = idx;
+          }
+        });
+      }
+
+      selectedLyricIdx = chosenIdx;
+      selectedSec = typeof targetLyricSec === 'number' ? targetLyricSec : lines[chosenIdx].time;
+      hasTriggeredPlay = false;
+      renderLyrics();
+      updateSummary();
+
+      const activeBtn = document.getElementById('lyricsContainer').children[chosenIdx];
+      if (activeBtn && typeof activeBtn.scrollIntoView === 'function') {
+        activeBtn.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }
+    }
+
+    async function searchLRCLIB(query, { autoSelectPreset = false } = {}) {
       const statusEl = document.getElementById('lrcStatusMsg');
       const resultsEl = document.getElementById('lrcResults');
       const q = (query || '').trim();
@@ -653,7 +697,9 @@
         const syncedList = (Array.isArray(data) ? data : []).filter((item) => item.syncedLyrics);
 
         if (syncedList.length === 0) {
-          statusEl.textContent = '일치하는 싱크 가사가 없습니다. 검색어를 줄이거나 "스크립트 / LRC 붙여넣기" 탭을 이용해 보세요.';
+          statusEl.textContent = autoSelectPreset
+            ? '기본 가사(02:21 커진 심장 소리를 들어봐)가 설정되어 있습니다. 다른 곡은 검색하거나 붙여넣어 주세요.'
+            : '일치하는 싱크 가사가 없습니다. 검색어를 줄이거나 "스크립트 / LRC 붙여넣기" 탭을 이용해 보세요.';
           statusEl.className = 'text-xs text-amber-300';
           return;
         }
@@ -673,22 +719,28 @@
             </div>
             <span class="text-xs font-mono text-amber-300 shrink-0">${item.duration ? formatMMSS(item.duration) : ''}</span>
           `;
-          btn.addEventListener('click', () => {
-            const lines = parseSyncedText(item.syncedLyrics);
-            if (lines.length === 0) return;
-            currentSongTitle = `${item.artistName || ''} - ${item.trackName || ''}`.trim();
-            parsedLyrics = lines;
-            selectedLyricIdx = 0;
-            selectedSec = lines[0].time;
-            hasTriggeredPlay = false;
-            renderLyrics();
-            updateSummary();
-          });
+          btn.addEventListener('click', () => applyLrclibTrack(item));
           resultsEl.appendChild(btn);
         });
+
+        if (autoSelectPreset) {
+          const matchedPreset = syncedList.reduce((best, item) => {
+            if (!item.duration) return best;
+            const diff = Math.abs(Math.round(item.duration) - DEFAULT_TRACK_DURATION_SEC);
+            if (!best || diff < best.diff) return { item, diff };
+            return best;
+          }, null);
+          const chosen = matchedPreset ? matchedPreset.item : syncedList[0];
+          applyLrclibTrack(chosen, {
+            targetLyricText: DEFAULT_LYRIC_TEXT,
+            targetLyricSec: DEFAULT_LYRIC_SEC,
+          });
+        }
       } catch (e) {
-        statusEl.textContent = '검색 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.';
-        statusEl.className = 'text-xs text-rose-300';
+        statusEl.textContent = autoSelectPreset
+          ? 'LRCLIB 연결 전입니다. 기본 설정(헤비 세레나데 · 02:21)은 이미 적용되어 있습니다.'
+          : '검색 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.';
+        statusEl.className = 'text-xs text-amber-300';
       }
     }
 
@@ -839,15 +891,6 @@
 
     document.getElementById('playNowBtn').addEventListener('click', () => playAtSelectedSecManual());
 
-    document.querySelectorAll('.nudge-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        selectedSec = Math.max(0, selectedSec + parseInt(btn.dataset.nudge, 10));
-        hasTriggeredPlay = false;
-        renderLyrics();
-        updateSummary();
-      });
-    });
-
     document.getElementById('loadYtBtn').addEventListener('click', () => {
       const vid = extractYouTubeId(document.getElementById('ytUrlInput').value);
       if (!vid) {
@@ -860,7 +903,7 @@
       if (ytReady && ytPlayer) {
         ytPlayer.cueVideoById({ videoId: vid, startSeconds: 0 });
         document.getElementById('playerStatus').textContent = '영상 준비됨 (재생 대기)';
-        setTimeout(() => syncTitleToLrclib(false), 1000);
+        setTimeout(() => syncTitleToLrclib(true), 1000);
       }
     });
 
@@ -879,10 +922,10 @@
     });
 
     document.getElementById('lrcSearchBtn').addEventListener('click', () => {
-      searchLRCLIB(document.getElementById('lrcSearchInput').value);
+      searchLRCLIB(document.getElementById('lrcSearchInput').value, { autoSelectPreset: false });
     });
     document.getElementById('lrcSearchInput').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') searchLRCLIB(e.target.value);
+      if (e.key === 'Enter') searchLRCLIB(e.target.value, { autoSelectPreset: false });
     });
 
     document.getElementById('parsePasteBtn').addEventListener('click', () => {
@@ -904,10 +947,14 @@
       updateSummary();
     });
 
+    // 초기화: 새해 목표 + 헤비 세레나데(03:01) & 02:21 가사 + 사용법 팝오버 펼침
     document.getElementById('customDateTime').value = toLocalInputString(targetTimestampMs);
+    renderLyrics();
     updateSummary();
     tick();
     setInterval(tick, 200);
+    setGuideOpen(true);
+    searchLRCLIB(DEFAULT_LRC_QUERY, { autoSelectPreset: true });
   </script>
 </body>
 </html>
