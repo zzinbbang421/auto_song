@@ -3,10 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>기념일 가사 타이머 | 정확한 순간에 울리는 한 소절</title>
-  <!-- Tailwind CSS CDN -->
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>기념일 가사 타이머 | 원하는 순간에 울리는 한 소절</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Noto Sans KR & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -26,58 +25,24 @@
     };
   </script>
   <style>
-    /* 커스텀 스크롤바 */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: rgba(255, 255, 255, 0.04);
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.22);
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: rgba(255, 255, 255, 0.38);
-    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.04); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.22); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.38); }
 
-    /* 테마별 배경 및 포인트 컬러 */
-    body[data-theme="newyear"] {
+    body {
       background: radial-gradient(circle at 20% 20%, #1e1b4b 0%, #090d1f 55%, #03050d 100%);
       --accent: #a78bfa;
       --accent-strong: #7c3aed;
       --accent-glow: rgba(167, 139, 250, 0.35);
-      --badge-bg: rgba(139, 92, 246, 0.22);
-      --badge-text: #ddd6fe;
     }
-    body[data-theme="christmas"] {
-      background: radial-gradient(circle at 80% 15%, #3b1019 0%, #0f241c 55%, #06100c 100%);
-      --accent: #fb7185;
-      --accent-strong: #e11d48;
-      --accent-glow: rgba(251, 113, 133, 0.32);
-      --badge-bg: rgba(225, 29, 72, 0.22);
-      --badge-text: #ffe4e6;
-    }
-    body[data-theme="birthday"] {
-      background: radial-gradient(circle at 50% 10%, #451a3e 0%, #1f142e 55%, #0f0a17 100%);
-      --accent: #fbbf24;
-      --accent-strong: #f59e0b;
-      --accent-glow: rgba(251, 191, 36, 0.3);
-      --badge-bg: rgba(245, 158, 11, 0.22);
-      --badge-text: #fef3c7;
-    }
-
-    /* 글래스모피즘 패널 */
     .glass-panel {
-      background: rgba(15, 23, 42, 0.5);
+      background: rgba(15, 23, 42, 0.52);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border: 1px solid rgba(255, 255, 255, 0.12);
       box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.65);
     }
-
     .accent-btn {
       background: linear-gradient(135deg, var(--accent-strong), var(--accent));
       box-shadow: 0 8px 25px -5px var(--accent-glow);
@@ -86,81 +51,43 @@
       border-color: var(--accent) !important;
       box-shadow: 0 0 0 1px var(--accent), 0 8px 24px -8px var(--accent-glow);
     }
-    .accent-badge {
-      background: var(--badge-bg);
-      color: var(--badge-text);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-    }
-
-    @keyframes popIn {
-      0% { transform: scale(0.92) translateY(10px); opacity: 0; }
-      100% { transform: scale(1) translateY(0); opacity: 1; }
-    }
-    .animate-pop {
-      animation: popIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
   </style>
 </head>
-<body data-theme="newyear" class="min-h-screen text-slate-100 antialiased relative overflow-x-hidden transition-all duration-700">
-  <!-- 배경 애니메이션 캔버스 (별/불꽃놀이, 눈, 컨페티/반짝이) -->
-  <canvas id="bgCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
-
-  <!-- 메인 컨테이너 -->
+<body class="min-h-screen text-slate-100 antialiased relative overflow-x-hidden">
   <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-6">
 
-    <!-- 상단 헤더 & 3개 테마 탭 -->
-    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-      <div>
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium accent-badge mb-2">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          광고 없는 기념일 싱크 타이머
-        </div>
-        <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white">
-          기념일 가사 타이머
-        </h1>
-        <p class="text-sm text-slate-300 mt-1">
-          LRCLIB 자동 검색 또는 유튜브 스크립트 붙여넣기로 원하는 가사를 00:00:00 정각에 맞춰 재생해요.
-        </p>
+    <!-- 헤더 -->
+    <header class="space-y-1">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-violet-500/20 text-violet-200 border border-violet-400/30">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        정시 가사 싱크 타이머
       </div>
-
-      <!-- 테마 스위처 -->
-      <nav class="inline-flex p-1.5 rounded-2xl glass-panel self-start md:self-auto gap-1" aria-label="기념일 테마 선택">
-        <button data-tab="newyear" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-white/15 text-white shadow">
-          🎆 새해
-        </button>
-        <button data-tab="christmas" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-white/10">
-          🎄 크리스마스
-        </button>
-        <button data-tab="birthday" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-white/10">
-          🎂 생일
-        </button>
-      </nav>
+      <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white">기념일 가사 타이머</h1>
+      <p class="text-sm text-slate-300">
+        원하는 날짜·시간을 설정하고 가사를 고르면, <strong>그 가사 시간만큼 미리 재생</strong>해서 정각에 딱 맞춰 들려줍니다.
+      </p>
     </header>
 
     <!-- 정각 도달 축하 배너 -->
-    <div id="celebrationBanner" class="hidden glass-panel rounded-2xl p-5 border border-amber-300/40 bg-gradient-to-r from-violet-600/25 via-fuchsia-600/25 to-amber-500/25 text-center animate-pop">
+    <div id="celebrationBanner" class="hidden glass-panel rounded-2xl p-5 border border-amber-300/40 bg-gradient-to-r from-violet-600/25 via-fuchsia-600/25 to-amber-500/25 text-center">
       <p id="celebrationTitle" class="text-xl sm:text-2xl font-black text-white"></p>
       <p id="celebrationLyric" class="text-sm sm:text-base text-amber-200 font-medium mt-1"></p>
     </div>
 
-    <!-- 카운트다운 & 대기(Armed) 패널 -->
-    <section class="glass-panel rounded-3xl p-5 sm:p-8 space-y-6">
+    <!-- 1. 카운트다운 날짜/시간 직접 설정 + 단축키 -->
+    <section class="glass-panel rounded-3xl p-5 sm:p-7 space-y-5">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-        <!-- 좌측: 카운트다운 & 선택 요약 -->
-        <div class="flex-1 space-y-3">
+        <!-- 좌측: 카운트다운 숫자 -->
+        <div class="flex-1 space-y-4">
           <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-slate-300">
-            <span id="eventLabel" class="font-bold text-white">2027 새해 카운트다운</span>
-            <span class="opacity-40">|</span>
-            <span>목표 시각: <strong id="targetTimeDisplay" class="font-mono text-slate-100">2027-01-01 00:00:00</strong></span>
-            <span id="testBadge" class="hidden px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/40 text-xs font-semibold">
-              테스트 모드 활성
-            </span>
+            <span>목표 시각: <strong id="targetTimeDisplay" class="font-mono text-white">2027-01-01 00:00:00</strong></span>
+            <span id="shortcutLabel" class="px-2 py-0.5 rounded-full bg-white/10 text-violet-200 text-xs font-semibold">직접 설정</span>
           </div>
 
           <div class="grid grid-cols-4 gap-2 sm:gap-4 max-w-xl">
             <div class="rounded-2xl bg-black/30 border border-white/10 p-3 sm:p-4 text-center">
               <div id="cdDays" class="font-mono text-2xl sm:text-4xl font-bold text-white">00</div>
-              <div class="text-[11px] sm:text-xs text-slate-400 mt-1">D-DAY</div>
+              <div class="text-[11px] sm:text-xs text-slate-400 mt-1">일</div>
             </div>
             <div class="rounded-2xl bg-black/30 border border-white/10 p-3 sm:p-4 text-center">
               <div id="cdHours" class="font-mono text-2xl sm:text-4xl font-bold text-white">00</div>
@@ -176,31 +103,23 @@
             </div>
           </div>
 
-          <!-- 선택 곡 / 가사 / 재생 시작 시각 -->
-          <div class="space-y-1 text-xs sm:text-sm text-slate-300 pt-1">
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
-              <span>🎵 선택 곡: <strong id="selectedSongSummary" class="text-white">아직 선택되지 않음</strong></span>
-              <span>⏱️ 오프셋: <strong id="offsetReadout" class="font-mono text-amber-300">0초 (00:00)</strong></span>
-            </div>
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
-              <span>💬 선택 가사: <strong id="selectedLyricSummary" class="text-slate-100">오른쪽에서 가사 줄을 선택해 주세요</strong></span>
-            </div>
+          <!-- 요약 -->
+          <div class="space-y-1 text-xs sm:text-sm text-slate-300">
+            <div>🎵 선택 곡: <strong id="selectedSongSummary" class="text-white">아직 선택되지 않음</strong></div>
+            <div>💬 선택 가사: <strong id="selectedLyricSummary" class="text-slate-100">오른쪽에서 가사 줄을 선택해 주세요</strong></div>
             <div>
-              🚀 노래 재생 시작 예정 시각:
-              <strong id="songStartTimeDisplay" class="font-mono text-emerald-300">--:--:--</strong>
+              ⏱️ 가사 시점: <strong id="offsetReadout" class="font-mono text-amber-300">0초 (00:00)</strong>
+              <span class="mx-2 opacity-40">|</span>
+              🚀 <strong class="text-emerald-300">미리 재생 시작 시각: <span id="songStartTimeDisplay" class="font-mono">--:--:--</span></strong>
             </div>
           </div>
-
-          <p id="armedStatusText" class="text-xs text-slate-400">
-            정확한 자동 재생을 위해 아래 <strong class="text-slate-200">카운트다운 준비 완료 (소리 활성화)</strong> 버튼을 한 번 눌러주세요.
-          </p>
         </div>
 
-        <!-- 우측: 날짜 설정, 준비 완료 버튼, 10초 테스트, 미세 조정 -->
+        <!-- 우측: 날짜 직접 입력 & 실행 버튼 -->
         <div class="w-full lg:w-80 space-y-3 bg-black/25 border border-white/10 rounded-2xl p-4">
           <div class="space-y-1.5">
-            <label for="customDateTime" class="block text-xs font-medium text-slate-300">
-              목표 날짜/시간 설정 (생일·커스텀)
+            <label for="customDateTime" class="block text-xs font-semibold text-slate-200">
+              목표 날짜 · 시간 직접 설정
             </label>
             <div class="flex gap-2">
               <input
@@ -211,7 +130,7 @@
               />
               <button
                 id="applyDateBtn"
-                class="shrink-0 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition"
+                class="shrink-0 px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold text-white transition"
               >
                 적용
               </button>
@@ -226,24 +145,15 @@
             <span id="armBtnLabel">카운트다운 준비 완료 (소리 활성화)</span>
           </button>
 
-          <div class="grid grid-cols-2 gap-2">
-            <button
-              id="test10sBtn"
-              class="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 text-xs font-semibold text-amber-200 transition"
-            >
-              ⚡ 10초 뒤 테스트
-            </button>
-            <button
-              id="playNowBtn"
-              class="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 text-xs font-semibold text-slate-100 transition"
-            >
-              ▶ 지금 바로 재생
-            </button>
-          </div>
+          <button
+            id="playNowBtn"
+            class="w-full py-2 px-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 text-xs font-semibold text-slate-100 transition"
+          >
+            ▶ 지금 선택 가사 구간부터 미리 듣기
+          </button>
 
-          <!-- 미세 타이밍 조정 버튼 -->
           <div class="pt-1 border-t border-white/10">
-            <div class="text-[11px] text-slate-400 mb-1.5">박자 미세 조정 (오프셋 보정)</div>
+            <div class="text-[11px] text-slate-400 mb-1.5">싱크 미세 조정 (오프셋 보정)</div>
             <div class="grid grid-cols-4 gap-1.5">
               <button data-nudge="-5" class="nudge-btn py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-mono text-white transition">-5s</button>
               <button data-nudge="-1" class="nudge-btn py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-mono text-white transition">-1s</button>
@@ -251,76 +161,93 @@
               <button data-nudge="5" class="nudge-btn py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-mono text-white transition">+5s</button>
             </div>
           </div>
+
+          <p id="armedStatusText" class="text-[11px] text-slate-400 leading-relaxed">
+            준비 완료 버튼을 눌러야 정각에 소리까지 자동 재생됩니다.
+          </p>
         </div>
+      </div>
+
+      <!-- 시간 지정 단축키 모음 -->
+      <div class="pt-3 border-t border-white/10 flex flex-wrap items-center gap-2">
+        <span class="text-xs font-semibold text-slate-400 mr-1">시간 지정 단축키:</span>
+        <button data-shortcut="newyear" class="shortcut-btn px-3 py-1.5 rounded-xl bg-white/10 hover:bg-violet-500/30 border border-white/10 text-xs font-semibold text-white transition">
+          🎆 새해 (2027-01-01 00:00)
+        </button>
+        <button data-shortcut="christmas" class="shortcut-btn px-3 py-1.5 rounded-xl bg-white/10 hover:bg-rose-500/30 border border-white/10 text-xs font-semibold text-white transition">
+          🎄 크리스마스 (12-25 00:00)
+        </button>
+        <button data-shortcut="tomorrow" class="shortcut-btn px-3 py-1.5 rounded-xl bg-white/10 hover:bg-amber-500/30 border border-white/10 text-xs font-semibold text-white transition">
+          🎂 내일 00:00 (생일·기념일)
+        </button>
+        <button data-shortcut="plus1m" class="shortcut-btn px-3 py-1.5 rounded-xl bg-white/10 hover:bg-emerald-500/30 border border-white/10 text-xs font-semibold text-emerald-200 transition">
+          ⏱️ 1분 뒤 테스트
+        </button>
+        <button data-shortcut="plus15s" class="shortcut-btn px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/30 text-xs font-semibold text-amber-200 transition">
+          ⚡ 15초 뒤 테스트
+        </button>
       </div>
     </section>
 
-    <!-- 메인 2열 영역: YouTube 플레이어 (좌) / 듀얼 모드 싱크 가사 패널 (우) -->
+    <!-- 2. 유튜브 플레이어 (좌) + LRCLIB 가사 검색 / 복붙 (우) -->
     <main class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-      <!-- 좌측: YouTube 플레이어 & URL 입력 -->
+      <!-- 좌측: 유튜브 플레이어 -->
       <section class="lg:col-span-5 glass-panel rounded-3xl p-5 space-y-4">
         <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
+          <h2 class="text-base font-bold text-white flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
-            <h2 class="text-base sm:text-lg font-bold text-white">YouTube 플레이어</h2>
-          </div>
+            YouTube 영상 넣기
+          </h2>
           <span id="playerStatus" class="text-xs text-slate-400">로딩 중...</span>
         </div>
 
-        <!-- 유튜브 URL / ID 입력 -->
         <div class="flex gap-2">
           <input
             id="ytUrlInput"
             type="text"
-            value="https://www.youtube.com/watch?v=g36q0ZLvPPQ"
-            placeholder="유튜브 URL 또는 11자리 영상 ID 붙여넣기"
+            placeholder="유튜브 링크 또는 11자리 영상 ID 붙여넣기"
             class="w-full rounded-xl bg-black/35 border border-white/15 px-3 py-2.5 text-xs sm:text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-violet-400"
           />
           <button
             id="loadYtBtn"
             class="shrink-0 accent-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white hover:brightness-110 transition"
           >
-            불러오기
+            적용
           </button>
         </div>
 
-        <!-- 반응형 16:9 YouTube IFrame -->
         <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-black/75 border border-white/10">
           <div id="ytPlayer" class="w-full h-full"></div>
         </div>
 
-        <!-- 광고 및 테스트 안내 -->
-        <div class="rounded-2xl bg-amber-500/10 border border-amber-400/25 p-3.5 text-xs text-amber-100/90 leading-relaxed">
-          <strong class="text-amber-200">광고/타이밍 안내:</strong>
-          유튜브 임베드 정책상 재생 전 광고가 나오면 정각 타이밍이 밀릴 수 있습니다.
-          완벽한 동기화를 위해 <strong>YouTube Premium</strong> 또는 광고 없는 환경에서 사용하시는 것을 권장하며,
-          반드시 <strong>'10초 뒤 테스트'</strong>로 미리 확인해 주세요!
-        </div>
+        <p class="text-[11px] text-slate-400 leading-relaxed">
+          ※ 가사를 검색하거나 클릭해도 <strong>위 유튜브 영상은 바뀌지 않습니다.</strong>
+          만약 "이 동영상을 볼 수 없습니다"가 뜨면 임베드가 허용된 다른 영상(가사 영상·라이브 클립 등) 링크를 넣어주세요.
+        </p>
       </section>
 
-      <!-- 우측: 듀얼 모드 싱크 가사 패널 -->
+      <!-- 우측: LRCLIB 가사 검색 & 스크립트 복붙 -->
       <section class="lg:col-span-7 glass-panel rounded-3xl p-5 space-y-4">
-        <!-- 패널 탭 -->
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-white/10">
           <div class="inline-flex p-1 rounded-2xl bg-black/35 border border-white/10 gap-1">
             <button data-lyric-tab="lrclib" class="lyric-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-white/15 text-white">
-              LRCLIB 가사 자동 검색
+              LRCLIB 가사 검색
             </button>
             <button data-lyric-tab="paste" class="lyric-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-300 hover:text-white">
-              유튜브 스크립트 / LRC 붙여넣기
+              스크립트 / LRC 붙여넣기
             </button>
           </div>
-          <span class="text-[11px] text-slate-400">가사 줄 클릭 → 자동 시간 계산</span>
+          <span class="text-[11px] text-slate-400">가사 클릭 → 목표 시각에서 해당 초만큼 미리 재생</span>
         </div>
 
-        <!-- Tab A: LRCLIB 가사 자동 검색 -->
-        <div id="panelLrclib" class="space-y-4">
+        <!-- Tab A: LRCLIB 검색 -->
+        <div id="panelLrclib" class="space-y-3">
           <div class="flex gap-2">
             <input
               id="lrcSearchInput"
               type="text"
-              placeholder="예: IVE Rebel Heart, Stray Kids"
+              placeholder="노래 제목이나 가수 검색 (예: IVE Rebel Heart)"
               class="w-full rounded-xl bg-black/35 border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-violet-400"
             />
             <button
@@ -330,146 +257,48 @@
               검색
             </button>
           </div>
-
-          <!-- 빠른 프리셋 버튼 (유튜브 영상 + 검색어만 세팅) -->
-          <div class="flex flex-wrap items-center gap-2 text-xs">
-            <span class="text-slate-400">빠른 검색:</span>
-            <button
-              type="button"
-              data-preset-query="IVE Rebel Heart"
-              data-preset-yt="g36q0ZLvPPQ"
-              class="preset-btn px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 text-slate-100 transition"
-            >
-              IVE - Rebel Heart
-            </button>
-            <button
-              type="button"
-              data-preset-query="Stray Kids God's Menu"
-              data-preset-yt="TQTlCHxyuu8"
-              class="preset-btn px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 text-slate-100 transition"
-            >
-              Stray Kids - 神메뉴
-            </button>
-          </div>
-
-          <!-- 검색 상태 및 결과 목록 -->
           <div id="lrcStatusMsg" class="text-xs text-slate-400 hidden"></div>
-          <div id="lrcResults" class="space-y-2 max-h-48 overflow-y-auto pr-1 hidden"></div>
+          <div id="lrcResults" class="space-y-2 max-h-44 overflow-y-auto pr-1 hidden"></div>
         </div>
 
-        <!-- Tab B: 유튜브 스크립트 / LRC 붙여넣기 -->
+        <!-- Tab B: 붙여넣기 -->
         <div id="panelPaste" class="space-y-3 hidden">
-          <p class="text-xs text-slate-300 leading-relaxed">
-            PC 유튜브 영상의 <strong>[...더보기] → [스크립트 표시]</strong>에서 복사한 텍스트나,
-            표준 <strong>LRC 형식</strong>(<code class="text-amber-300">[01:04.50] 가사</code>)을 그대로 붙여넣으세요.
-          </p>
           <textarea
             id="pasteTextarea"
-            rows="5"
-            placeholder="예시 1 (유튜브 스크립트):
-1:04 시작은 항상...
-1:08 두려울 것도 없이...
-
-예시 2 (LRC 형식):
-[01:04.50] 시작은 항상..."
-            class="w-full rounded-2xl bg-black/35 border border-white/15 p-3.5 text-xs sm:text-sm font-mono text-white placeholder:text-slate-500 focus:outline-none focus:border-violet-400"
+            rows="4"
+            placeholder="PC 유튜브 [...더보기 → 스크립트 표시] 또는 LRC 가사를 붙여넣으세요.&#10;예) 0:08 듣고 싶은 가사 줄"
+            class="w-full rounded-2xl bg-black/35 border border-white/15 p-3 text-xs sm:text-sm font-mono text-white placeholder:text-slate-500 focus:outline-none focus:border-violet-400"
           ></textarea>
           <div class="flex items-center justify-between gap-2">
             <span id="pasteStatusMsg" class="text-xs text-slate-400"></span>
-            <button
-              id="parsePasteBtn"
-              class="accent-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white hover:brightness-110 transition"
-            >
+            <button id="parsePasteBtn" class="accent-btn px-5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white hover:brightness-110 transition">
               변환하기
             </button>
           </div>
         </div>
 
-        <!-- 공통: 파싱된 클릭 가능 싱크 가사 목록 -->
+        <!-- 가사 목록 -->
         <div class="pt-2 border-t border-white/10 space-y-2">
           <div class="flex items-center justify-between">
-            <h3 class="text-xs sm:text-sm font-bold text-slate-200">선택 가능한 가사 타임스탬프</h3>
+            <h3 class="text-xs sm:text-sm font-bold text-slate-200">선택 가능한 가사 목록</h3>
             <span id="lyricCountBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-white/10 text-slate-300">0줄</span>
           </div>
           <div id="lyricsContainer" class="space-y-2 max-h-[340px] overflow-y-auto pr-1">
             <div class="rounded-2xl bg-black/25 border border-white/10 p-6 text-center text-xs text-slate-400">
-              위에서 <strong>LRCLIB 가사 검색</strong>을 실행하거나 <strong>유튜브 스크립트 / LRC</strong>를 붙여넣어 변환해 주세요.
+              위에서 <strong>LRCLIB 가사 검색</strong>을 실행하거나 <strong>스크립트 / LRC</strong>를 붙여넣어 주세요.
             </div>
           </div>
         </div>
       </section>
     </main>
-
-    <!-- 푸터 -->
-    <footer class="text-center text-xs text-slate-400 pb-4">
-      기념일 가사 타이머 · 소중한 순간에 원하는 가사를 정확한 타이밍으로 만나보세요.
-    </footer>
   </div>
 
-  <!-- YouTube IFrame Player API -->
   <script src="https://www.youtube.com/iframe_api"></script>
-
   <script>
-    /******************************************************************
-     * 1. 상태 관리 및 테마 기본값
-     ******************************************************************/
-    function getNextChristmasDefault() {
-      const now = new Date();
-      let year = now.getFullYear();
-      const targetThisYear = new Date(`${year}-12-25T00:00:00+09:00`);
-      if (now.getTime() > targetThisYear.getTime()) {
-        year += 1;
-      }
-      return {
-        label: `${year} 크리스마스 카운트다운`,
-        iso: `${year}-12-25T00:00:00+09:00`,
-        local: `${year}-12-25T00:00:00`,
-      };
-    }
-
-    function getDefaultBirthday() {
-      const d = new Date();
-      d.setDate(d.getDate() + 1);
-      d.setHours(0, 0, 0, 0);
-      const pad = (n) => String(n).padStart(2, '0');
-      const local = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T00:00:00`;
-      return {
-        label: '생일 카운트다운',
-        iso: d.toISOString(),
-        local,
-      };
-    }
-
-    const xmas = getNextChristmasDefault();
-    const bday = getDefaultBirthday();
-
-    const themeDefaults = {
-      newyear: {
-        label: '2027 새해 카운트다운',
-        target: '2027-01-01T00:00:00+09:00',
-        localInput: '2027-01-01T00:00:00',
-        celebration: '🎉 2027년 새해가 밝았습니다! Happy New Year!',
-      },
-      christmas: {
-        label: xmas.label,
-        target: xmas.iso,
-        localInput: xmas.local,
-        celebration: '🎄 메리 크리스마스! 따뜻하고 행복한 날 보내세요!',
-      },
-      birthday: {
-        label: bday.label,
-        target: bday.iso,
-        localInput: bday.local,
-        celebration: '🎂 생일을 진심으로 축하합니다! 행복한 하루 되세요!',
-      },
-    };
-
-    let currentTheme = 'newyear';
-    let targetTimestampMs = new Date(themeDefaults.newyear.target).getTime();
-
+    let targetTimestampMs = new Date('2027-01-01T00:00:00+09:00').getTime();
+    let currentVideoId = '';
     let currentSongTitle = '직접 선택한 유튜브 영상';
-    let currentVideoId = 'g36q0ZLvPPQ';
-    let parsedLyrics = []; // [{ time: number, text: string }]
+    let parsedLyrics = [];
     let selectedLyricIdx = -1;
     let selectedSec = 0;
 
@@ -479,21 +308,21 @@
 
     let ytPlayer = null;
     let ytReady = false;
-    let triggerFireworkBurst = false;
 
-    /******************************************************************
-     * 2. 유틸리티 함수
-     ******************************************************************/
-    function formatMMSS(totalSeconds) {
-      const s = Math.max(0, Math.floor(totalSeconds));
-      const m = Math.floor(s / 60);
-      const rem = s % 60;
-      return `${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+    function pad(n) { return String(n).padStart(2, '0'); }
+
+    function toLocalInputString(ms) {
+      const d = new Date(ms);
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+
+    function formatMMSS(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      return `${pad(Math.floor(s / 60))}:${pad(s % 60)}`;
     }
 
     function formatDateTimeKorean(ms) {
       const d = new Date(ms);
-      const pad = (n) => String(n).padStart(2, '0');
       return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
     }
 
@@ -502,75 +331,57 @@
       if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
       try {
         const url = new URL(trimmed);
-        if (url.hostname.includes('youtu.be')) {
-          return url.pathname.replace('/', '').slice(0, 11);
-        }
-        if (url.searchParams.get('v')) {
-          return url.searchParams.get('v').slice(0, 11);
-        }
+        if (url.hostname.includes('youtu.be')) return url.pathname.replace('/', '').slice(0, 11);
+        if (url.searchParams.get('v')) return url.searchParams.get('v').slice(0, 11);
         const parts = url.pathname.split('/').filter(Boolean);
-        const embedIdx = parts.indexOf('embed');
-        if (embedIdx !== -1 && parts[embedIdx + 1]) return parts[embedIdx + 1].slice(0, 11);
-        const shortsIdx = parts.indexOf('shorts');
-        if (shortsIdx !== -1 && parts[shortsIdx + 1]) return parts[shortsIdx + 1].slice(0, 11);
+        for (const key of ['embed', 'shorts', 'live']) {
+          const idx = parts.indexOf(key);
+          if (idx !== -1 && parts[idx + 1]) return parts[idx + 1].slice(0, 11);
+        }
       } catch (e) {
         return null;
       }
       return null;
     }
 
-    /**
-     * LRC 형식 ([01:04.50] 가사) 및 유튜브 스크립트 형식 (1:04 가사 또는 시간 줄 + 다음 줄 가사) 모두 파싱
-     */
     function parseSyncedText(rawText) {
       const lines = rawText.replace(/\r/g, '').split('\n');
       const result = [];
       const lrcRegex = /^\[(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?\]\s*(.*)$/;
       const ytInlineRegex = /^(\d{1,2}):(\d{2})(?::(\d{2}))?\s+(.+)$/;
       const ytOnlyTimeRegex = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/;
-
       let pendingTime = null;
 
       for (const rawLine of lines) {
         const line = rawLine.trim();
         if (!line) continue;
 
-        // 1) LRC 포맷
         const lrcMatch = line.match(lrcRegex);
         if (lrcMatch) {
           const min = parseInt(lrcMatch[1], 10);
           const sec = parseInt(lrcMatch[2], 10);
           const frac = lrcMatch[3] ? parseFloat('0.' + lrcMatch[3]) : 0;
           const text = lrcMatch[4].trim();
-          if (text) {
-            result.push({ time: Math.round(min * 60 + sec + frac), text });
-          }
+          if (text) result.push({ time: Math.round(min * 60 + sec + frac), text });
           pendingTime = null;
           continue;
         }
 
-        // 2) 유튜브 스크립트 (한 줄: "1:04 가사")
         const inlineMatch = line.match(ytInlineRegex);
         if (inlineMatch) {
-          let totalSec = 0;
-          if (inlineMatch[3] !== undefined) {
-            totalSec = parseInt(inlineMatch[1], 10) * 3600 + parseInt(inlineMatch[2], 10) * 60 + parseInt(inlineMatch[3], 10);
-          } else {
-            totalSec = parseInt(inlineMatch[1], 10) * 60 + parseInt(inlineMatch[2], 10);
-          }
+          const totalSec = inlineMatch[3] !== undefined
+            ? parseInt(inlineMatch[1], 10) * 3600 + parseInt(inlineMatch[2], 10) * 60 + parseInt(inlineMatch[3], 10)
+            : parseInt(inlineMatch[1], 10) * 60 + parseInt(inlineMatch[2], 10);
           result.push({ time: totalSec, text: inlineMatch[4].trim() });
           pendingTime = null;
           continue;
         }
 
-        // 3) 유튜브 스크립트 (시간만 있는 줄 다음 가사 줄)
         const onlyTimeMatch = line.match(ytOnlyTimeRegex);
         if (onlyTimeMatch) {
-          if (onlyTimeMatch[3] !== undefined) {
-            pendingTime = parseInt(onlyTimeMatch[1], 10) * 3600 + parseInt(onlyTimeMatch[2], 10) * 60 + parseInt(onlyTimeMatch[3], 10);
-          } else {
-            pendingTime = parseInt(onlyTimeMatch[1], 10) * 60 + parseInt(onlyTimeMatch[2], 10);
-          }
+          pendingTime = onlyTimeMatch[3] !== undefined
+            ? parseInt(onlyTimeMatch[1], 10) * 3600 + parseInt(onlyTimeMatch[2], 10) * 60 + parseInt(onlyTimeMatch[3], 10)
+            : parseInt(onlyTimeMatch[1], 10) * 60 + parseInt(onlyTimeMatch[2], 10);
           continue;
         }
 
@@ -579,65 +390,52 @@
           pendingTime = null;
         }
       }
-
       return result.sort((a, b) => a.time - b.time);
     }
 
-    /******************************************************************
-     * 3. YouTube IFrame Player API
-     ******************************************************************/
+    // YouTube IFrame API
     window.onYouTubeIframeAPIReady = function () {
+      const originUrl = location.origin && location.origin !== 'null' ? location.origin : undefined;
       ytPlayer = new YT.Player('ytPlayer', {
-        videoId: currentVideoId,
         playerVars: {
           playsinline: 1,
           rel: 0,
           modestbranding: 1,
+          ...(originUrl ? { origin: originUrl } : {}),
         },
         events: {
           onReady: () => {
             ytReady = true;
-            document.getElementById('playerStatus').textContent = '준비 완료';
+            document.getElementById('playerStatus').textContent = '유튜브 링크를 넣어주세요';
           },
-          onError: () => {
-            document.getElementById('playerStatus').textContent = '영상 오류 (다른 링크를 시도해 주세요)';
+          onError: (e) => {
+            document.getElementById('playerStatus').textContent = `재생 오류(${e.data}) - 다른 영상 링크를 시도해 주세요`;
           },
         },
       });
     };
 
-    function loadYouTubeVideo(videoId, cueOnly = true) {
-      currentVideoId = videoId;
-      if (!ytReady || !ytPlayer) return;
-      if (cueOnly) {
-        ytPlayer.cueVideoById(videoId, 0);
-      } else {
-        ytPlayer.loadVideoById({ videoId, startSeconds: 0 });
-      }
-      document.getElementById('playerStatus').textContent = '영상 불러옴';
-    }
-
-    function playVideoAt(startSeconds) {
-      if (!ytReady || !ytPlayer) return;
-      const targetSec = Math.max(0, Math.floor(startSeconds));
+    function playFromZero() {
+      if (!ytReady || !ytPlayer || !currentVideoId) return;
       ytPlayer.unMute();
-      ytPlayer.loadVideoById({ videoId: currentVideoId, startSeconds: targetSec });
+      ytPlayer.seekTo(0, true);
+      ytPlayer.playVideo();
     }
 
-    /******************************************************************
-     * 4. UI 렌더링 & 요약 업데이트
-     ******************************************************************/
+    function playAtSelectedSec() {
+      if (!ytReady || !ytPlayer || !currentVideoId) return;
+      ytPlayer.unMute();
+      ytPlayer.seekTo(Math.max(0, selectedSec), true);
+      ytPlayer.playVideo();
+    }
+
     function renderLyrics() {
       const container = document.getElementById('lyricsContainer');
       document.getElementById('lyricCountBadge').textContent = `${parsedLyrics.length}줄`;
       container.innerHTML = '';
 
       if (parsedLyrics.length === 0) {
-        container.innerHTML = `
-          <div class="rounded-2xl bg-black/25 border border-white/10 p-6 text-center text-xs text-slate-400">
-            표시할 가사 타임스탬프가 없습니다. 위에서 검색하거나 스크립트를 붙여넣어 변환해 주세요.
-          </div>
-        `;
+        container.innerHTML = `<div class="rounded-2xl bg-black/25 border border-white/10 p-6 text-center text-xs text-slate-400">표시할 가사가 없습니다.</div>`;
         return;
       }
 
@@ -645,21 +443,15 @@
         const isActive = idx === selectedLyricIdx;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `w-full text-left rounded-2xl p-3 sm:p-3.5 border transition flex items-center justify-between gap-3 ${
-          isActive
-            ? 'bg-white/15 accent-border'
-            : 'bg-black/25 border-white/10 hover:bg-white/10'
+        btn.className = `w-full text-left rounded-2xl p-3 border transition flex items-center justify-between gap-3 ${
+          isActive ? 'bg-white/15 accent-border' : 'bg-black/25 border-white/10 hover:bg-white/10'
         }`;
         btn.innerHTML = `
           <div class="flex items-center gap-3 min-w-0">
-            <span class="font-mono text-xs font-bold px-2 py-1 rounded-lg ${
-              isActive ? 'bg-amber-400 text-slate-950' : 'bg-white/10 text-slate-200'
-            } shrink-0">
+            <span class="font-mono text-xs font-bold px-2 py-1 rounded-lg ${isActive ? 'bg-amber-400 text-slate-950' : 'bg-white/10 text-slate-200'} shrink-0">
               ${formatMMSS(isActive ? selectedSec : item.time)}
             </span>
-            <span class="text-sm ${isActive ? 'font-bold text-white' : 'text-slate-300'} leading-snug">
-              ${item.text}
-            </span>
+            <span class="text-sm ${isActive ? 'font-bold text-white' : 'text-slate-300'} leading-snug">${item.text}</span>
           </div>
           ${isActive ? '<span class="text-[11px] font-bold text-amber-300 shrink-0">선택됨</span>' : ''}
         `;
@@ -677,32 +469,21 @@
     function updateSummary() {
       document.getElementById('selectedSongSummary').textContent = currentSongTitle;
       document.getElementById('offsetReadout').textContent = `${selectedSec}초 (${formatMMSS(selectedSec)})`;
-      const lyricText = selectedLyricIdx >= 0 && parsedLyrics[selectedLyricIdx]
-        ? parsedLyrics[selectedLyricIdx].text
-        : '오른쪽에서 가사 줄을 선택해 주세요';
-      document.getElementById('selectedLyricSummary').textContent = lyricText;
-
+      document.getElementById('selectedLyricSummary').textContent =
+        selectedLyricIdx >= 0 && parsedLyrics[selectedLyricIdx]
+          ? parsedLyrics[selectedLyricIdx].text
+          : '오른쪽에서 가사 줄을 선택해 주세요';
       document.getElementById('targetTimeDisplay').textContent = formatDateTimeKorean(targetTimestampMs);
-      const songStartMs = targetTimestampMs - selectedSec * 1000;
-      document.getElementById('songStartTimeDisplay').textContent = formatDateTimeKorean(songStartMs);
+      document.getElementById('songStartTimeDisplay').textContent = formatDateTimeKorean(targetTimestampMs - selectedSec * 1000);
     }
 
-    /******************************************************************
-     * 5. LRCLIB 무료 싱크 가사 검색
-     ******************************************************************/
     async function searchLRCLIB(query) {
       const statusEl = document.getElementById('lrcStatusMsg');
       const resultsEl = document.getElementById('lrcResults');
       const q = query.trim();
+      if (!q) return;
 
-      if (!q) {
-        statusEl.textContent = '검색할 곡 제목이나 아티스트를 입력해 주세요.';
-        statusEl.className = 'text-xs text-amber-300';
-        statusEl.classList.remove('hidden');
-        return;
-      }
-
-      statusEl.textContent = 'LRCLIB에서 싱크 가사를 검색 중입니다...';
+      statusEl.textContent = 'LRCLIB 검색 중...';
       statusEl.className = 'text-xs text-slate-300';
       statusEl.classList.remove('hidden');
       resultsEl.innerHTML = '';
@@ -710,18 +491,16 @@
 
       try {
         const res = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(q)}`);
-        if (!res.ok) throw new Error('네트워크 응답 오류');
         const data = await res.json();
-
         const syncedList = (Array.isArray(data) ? data : []).filter((item) => item.syncedLyrics);
 
         if (syncedList.length === 0) {
-          statusEl.textContent = '일치하는 싱크 가사(LRC)가 없습니다. 오른쪽 "유튜브 스크립트 / LRC 붙여넣기" 탭을 이용해 보세요!';
+          statusEl.textContent = '일치하는 싱크 가사가 없습니다. "스크립트 / LRC 붙여넣기" 탭을 이용해 보세요.';
           statusEl.className = 'text-xs text-amber-300';
           return;
         }
 
-        statusEl.textContent = `${syncedList.length}개의 싱크 가사를 찾았습니다. 원하는 곡을 클릭하세요.`;
+        statusEl.textContent = `${syncedList.length}곡을 찾았습니다. 클릭하면 아래에 가사만 불러옵니다 (영상은 그대로 유지).`;
         statusEl.className = 'text-xs text-emerald-300';
         resultsEl.classList.remove('hidden');
 
@@ -738,11 +517,7 @@
           `;
           btn.addEventListener('click', () => {
             const lines = parseSyncedText(item.syncedLyrics);
-            if (lines.length === 0) {
-              statusEl.textContent = '이 곡의 가사 시간을 해석하지 못했습니다.';
-              statusEl.className = 'text-xs text-amber-300';
-              return;
-            }
+            if (lines.length === 0) return;
             currentSongTitle = `${item.artistName || ''} - ${item.trackName || ''}`.trim();
             parsedLyrics = lines;
             selectedLyricIdx = 0;
@@ -753,158 +528,133 @@
           });
           resultsEl.appendChild(btn);
         });
-      } catch (err) {
-        statusEl.textContent = '검색 중 오류가 발생했습니다. 네트워크 상태를 확인하거나 "유튜브 스크립트 / LRC 붙여넣기" 탭을 이용해 주세요.';
+      } catch (e) {
+        statusEl.textContent = '검색 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.';
         statusEl.className = 'text-xs text-rose-300';
       }
     }
 
-    /******************************************************************
-     * 6. 카운트다운 & 정시 자동 재생 엔진
-     ******************************************************************/
+    function setTarget(ms, labelText) {
+      targetTimestampMs = ms;
+      document.getElementById('customDateTime').value = toLocalInputString(ms);
+      document.getElementById('shortcutLabel').textContent = labelText;
+      document.getElementById('celebrationBanner').classList.add('hidden');
+      hasCelebrated = false;
+      hasTriggeredPlay = false;
+      updateSummary();
+    }
+
     function tick() {
       const now = Date.now();
       const diffMs = targetTimestampMs - now;
       const songStartMs = targetTimestampMs - selectedSec * 1000;
-      const diffToSongStartMs = songStartMs - now;
 
       const clamped = Math.max(0, diffMs);
       const totalSecs = Math.floor(clamped / 1000);
-      const days = Math.floor(totalSecs / 86400);
-      const hours = Math.floor((totalSecs % 86400) / 3600);
-      const mins = Math.floor((totalSecs % 3600) / 60);
-      const secs = totalSecs % 60;
+      document.getElementById('cdDays').textContent = pad(Math.floor(totalSecs / 86400));
+      document.getElementById('cdHours').textContent = pad(Math.floor((totalSecs % 86400) / 3600));
+      document.getElementById('cdMins').textContent = pad(Math.floor((totalSecs % 3600) / 60));
+      document.getElementById('cdSecs').textContent = pad(totalSecs % 60);
 
-      document.getElementById('cdDays').textContent = String(days).padStart(2, '0');
-      document.getElementById('cdHours').textContent = String(hours).padStart(2, '0');
-      document.getElementById('cdMins').textContent = String(mins).padStart(2, '0');
-      document.getElementById('cdSecs').textContent = String(secs).padStart(2, '0');
+      // 정각 도달 전 'selectedSec'초 전에 0:00부터 자동 재생 시작!
+      if (now >= songStartMs && isArmed && !hasTriggeredPlay) {
+        hasTriggeredPlay = true;
+        if (currentVideoId) {
+          playFromZero();
+        }
+      }
 
       if (diffMs <= 0 && !hasCelebrated) {
         hasCelebrated = true;
-        triggerFireworkBurst = true;
-        document.getElementById('celebrationTitle').textContent = themeDefaults[currentTheme].celebration;
+        document.getElementById('celebrationTitle').textContent = '🎉 설정하신 목표 시각에 도달했습니다!';
         const lyricTxt = selectedLyricIdx >= 0 && parsedLyrics[selectedLyricIdx]
           ? `♪ "${parsedLyrics[selectedLyricIdx].text}"`
           : '';
         document.getElementById('celebrationLyric').textContent = lyricTxt;
         document.getElementById('celebrationBanner').classList.remove('hidden');
       }
-
-      if (diffToSongStartMs <= 0 && isArmed && !hasTriggeredPlay) {
-        hasTriggeredPlay = true;
-        const elapsedSec = Math.max(0, (now - songStartMs) / 1000);
-        playVideoAt(elapsedSec);
-      }
     }
 
-    function hideCelebration() {
-      document.getElementById('celebrationBanner').classList.add('hidden');
-      hasCelebrated = false;
-    }
-
-    /******************************************************************
-     * 7. 이벤트 리스너
-     ******************************************************************/
-    // 테마 탭 전환
-    document.querySelectorAll('.tab-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const tab = btn.dataset.tab;
-        currentTheme = tab;
-        document.body.dataset.theme = tab;
-        document.getElementById('testBadge').classList.add('hidden');
-
-        document.querySelectorAll('.tab-btn').forEach((b) => {
-          b.classList.remove('bg-white/15', 'text-white', 'shadow');
-          b.classList.add('text-slate-300');
-        });
-        btn.classList.add('bg-white/15', 'text-white', 'shadow');
-        btn.classList.remove('text-slate-300');
-
-        const def = themeDefaults[tab];
-        document.getElementById('eventLabel').textContent = def.label;
-        document.getElementById('customDateTime').value = def.localInput;
-        targetTimestampMs = new Date(def.target).getTime();
-        hasTriggeredPlay = false;
-        hideCelebration();
-        updateSummary();
-      });
-    });
-
-    // 날짜 직접 적용
+    // 이벤트 연결
     document.getElementById('applyDateBtn').addEventListener('click', () => {
       const val = document.getElementById('customDateTime').value;
       if (!val) return;
-      targetTimestampMs = new Date(val).getTime();
-      document.getElementById('testBadge').classList.add('hidden');
-      hasTriggeredPlay = false;
-      hideCelebration();
-      updateSummary();
+      setTarget(new Date(val).getTime(), '직접 설정');
     });
 
-    // 준비 완료 (소리 활성화)
+    document.querySelectorAll('.shortcut-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const type = btn.dataset.shortcut;
+        const now = new Date();
+        if (type === 'newyear') {
+          setTarget(new Date('2027-01-01T00:00:00+09:00').getTime(), '🎆 새해');
+        } else if (type === 'christmas') {
+          let y = now.getFullYear();
+          const t = new Date(`${y}-12-25T00:00:00+09:00`);
+          if (now.getTime() > t.getTime()) y += 1;
+          setTarget(new Date(`${y}-12-25T00:00:00+09:00`).getTime(), '🎄 크리스마스');
+        } else if (type === 'tomorrow') {
+          const d = new Date();
+          d.setDate(d.getDate() + 1);
+          d.setHours(0, 0, 0, 0);
+          setTarget(d.getTime(), '🎂 내일 00:00');
+        } else if (type === 'plus1m') {
+          setTarget(Date.now() + 60000, '⏱️ 1분 뒤 테스트');
+        } else if (type === 'plus15s') {
+          setTarget(Date.now() + 15000, '⚡ 15초 뒤 테스트');
+          isArmed = true;
+          document.getElementById('armBtnLabel').textContent = '자동 재생 대기 중 (해제하려면 클릭)';
+          document.getElementById('armedStatusText').innerHTML = '<span class="text-amber-300 font-semibold">⚡ 15초 테스트 대기 중!</span>';
+        }
+      });
+    });
+
     document.getElementById('armBtn').addEventListener('click', () => {
       isArmed = !isArmed;
       const label = document.getElementById('armBtnLabel');
       const status = document.getElementById('armedStatusText');
-
       if (isArmed) {
         label.textContent = '자동 재생 대기 중 (해제하려면 클릭)';
-        status.innerHTML = '<span class="text-emerald-300 font-semibold">✓ 준비 완료!</span> 창을 닫지 않고 대기하시면 계산된 시각에 자동 재생됩니다.';
-        if (ytReady && ytPlayer) {
+        status.innerHTML = '<span class="text-emerald-300 font-semibold">✓ 준비 완료!</span> 미리 재생 시작 시각이 되면 0:00부터 자동 재생됩니다.';
+        if (ytReady && ytPlayer && currentVideoId) {
           ytPlayer.mute();
           ytPlayer.playVideo();
           setTimeout(() => {
             ytPlayer.pauseVideo();
+            ytPlayer.seekTo(0, true);
             ytPlayer.unMute();
           }, 250);
         }
       } else {
         label.textContent = '카운트다운 준비 완료 (소리 활성화)';
-        status.innerHTML = '정확한 자동 재생을 위해 위 <strong class="text-slate-200">카운트다운 준비 완료 (소리 활성화)</strong> 버튼을 한 번 눌러주세요.';
+        status.textContent = '준비 완료 버튼을 눌러야 정각에 소리까지 자동 재생됩니다.';
       }
     });
 
-    // 10초 뒤 테스트
-    document.getElementById('test10sBtn').addEventListener('click', () => {
-      isArmed = true;
-      hasTriggeredPlay = false;
-      hideCelebration();
-      targetTimestampMs = Date.now() + 10000;
-      document.getElementById('testBadge').classList.remove('hidden');
-      document.getElementById('armBtnLabel').textContent = '자동 재생 대기 중 (해제하려면 클릭)';
-      document.getElementById('armedStatusText').innerHTML = '<span class="text-amber-300 font-semibold">⚡ 10초 테스트 가동!</span> 선택하신 가사 시점으로 곧 자동 점프합니다.';
-      updateSummary();
-    });
+    document.getElementById('playNowBtn').addEventListener('click', () => playAtSelectedSec());
 
-    // 지금 바로 재생
-    document.getElementById('playNowBtn').addEventListener('click', () => {
-      playVideoAt(selectedSec);
-    });
-
-    // 박자 미세 조정 (-5, -1, +1, +5)
     document.querySelectorAll('.nudge-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const delta = parseInt(btn.dataset.nudge, 10);
-        selectedSec = Math.max(0, selectedSec + delta);
+        selectedSec = Math.max(0, selectedSec + parseInt(btn.dataset.nudge, 10));
         hasTriggeredPlay = false;
         renderLyrics();
         updateSummary();
       });
     });
 
-    // 유튜브 URL 불러오기
     document.getElementById('loadYtBtn').addEventListener('click', () => {
-      const val = document.getElementById('ytUrlInput').value;
-      const vid = extractYouTubeId(val);
+      const vid = extractYouTubeId(document.getElementById('ytUrlInput').value);
       if (!vid) {
         alert('올바른 유튜브 URL 또는 11자리 영상 ID를 입력해 주세요.');
         return;
       }
-      loadYouTubeVideo(vid, true);
+      currentVideoId = vid;
+      if (ytReady && ytPlayer) {
+        ytPlayer.cueVideoById(vid, 0);
+        document.getElementById('playerStatus').textContent = '영상 준비됨';
+      }
     });
 
-    // 가사 패널 탭 전환 (LRCLIB / 붙여넣기)
     document.querySelectorAll('.lyric-tab-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const target = btn.dataset.lyricTab;
@@ -914,13 +664,11 @@
         });
         btn.classList.add('bg-white/15', 'text-white');
         btn.classList.remove('text-slate-300');
-
         document.getElementById('panelLrclib').classList.toggle('hidden', target !== 'lrclib');
         document.getElementById('panelPaste').classList.toggle('hidden', target !== 'paste');
       });
     });
 
-    // LRCLIB 검색 버튼 & 엔터키
     document.getElementById('lrcSearchBtn').addEventListener('click', () => {
       searchLRCLIB(document.getElementById('lrcSearchInput').value);
     });
@@ -928,166 +676,30 @@
       if (e.key === 'Enter') searchLRCLIB(e.target.value);
     });
 
-    // 빠른 프리셋 버튼
-    document.querySelectorAll('.preset-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const q = btn.dataset.presetQuery;
-        const vid = btn.dataset.presetYt;
-        document.getElementById('lrcSearchInput').value = q;
-        document.getElementById('ytUrlInput').value = `https://www.youtube.com/watch?v=${vid}`;
-        loadYouTubeVideo(vid, true);
-        searchLRCLIB(q);
-      });
-    });
-
-    // 유튜브 스크립트 / LRC 붙여넣기 변환
     document.getElementById('parsePasteBtn').addEventListener('click', () => {
-      const raw = document.getElementById('pasteTextarea').value;
+      const lines = parseSyncedText(document.getElementById('pasteTextarea').value);
       const status = document.getElementById('pasteStatusMsg');
-      const lines = parseSyncedText(raw);
-
       if (lines.length === 0) {
-        status.textContent = '변환할 수 있는 시간/가사 줄을 찾지 못했습니다. 형식을 확인해 주세요.';
+        status.textContent = '시간/가사 줄을 찾지 못했습니다.';
         status.className = 'text-xs text-amber-300';
         return;
       }
-
       parsedLyrics = lines;
       selectedLyricIdx = 0;
       selectedSec = lines[0].time;
       currentSongTitle = '붙여넣은 싱크 가사';
       hasTriggeredPlay = false;
-      status.textContent = `총 ${lines.length}줄의 가사 타임스탬프를 변환했습니다!`;
+      status.textContent = `총 ${lines.length}줄 변환 완료!`;
       status.className = 'text-xs text-emerald-300';
       renderLyrics();
       updateSummary();
     });
 
-    /******************************************************************
-     * 8. 배경 테마 캔버스 애니메이션 (별+불꽃놀이 / 눈 / 컨페티)
-     ******************************************************************/
-    const canvas = document.getElementById('bgCanvas');
-    const ctx = canvas.getContext('2d');
-    let cw = (canvas.width = window.innerWidth);
-    let ch = (canvas.height = window.innerHeight);
-
-    window.addEventListener('resize', () => {
-      cw = canvas.width = window.innerWidth;
-      ch = canvas.height = window.innerHeight;
-    });
-
-    const stars = Array.from({ length: 85 }, () => ({
-      x: Math.random() * cw,
-      y: Math.random() * ch,
-      r: Math.random() * 1.6 + 0.3,
-      a: Math.random(),
-      da: (Math.random() * 0.014 + 0.004) * (Math.random() > 0.5 ? 1 : -1),
-    }));
-
-    const snowflakes = Array.from({ length: 85 }, () => ({
-      x: Math.random() * cw,
-      y: Math.random() * ch,
-      r: Math.random() * 2.8 + 1,
-      vy: Math.random() * 1.1 + 0.4,
-      vx: Math.random() * 0.6 - 0.3,
-    }));
-
-    const confetti = Array.from({ length: 34 }, () => ({
-      x: Math.random() * cw,
-      y: Math.random() * ch,
-      r: Math.random() * 20 + 7,
-      vy: -(Math.random() * 0.45 + 0.15),
-      color: ['#fbbf24', '#f472b6', '#a78bfa', '#34d399'][Math.floor(Math.random() * 4)],
-    }));
-
-    let fireworks = [];
-    function spawnFirework() {
-      const x = Math.random() * cw * 0.8 + cw * 0.1;
-      const y = Math.random() * ch * 0.45 + ch * 0.1;
-      const color = ['#a78bfa', '#fbbf24', '#fb7185', '#38bdf8', '#4ade80'][Math.floor(Math.random() * 5)];
-      for (let i = 0; i < 36; i++) {
-        const angle = (Math.PI * 2 * i) / 36;
-        const speed = Math.random() * 3.5 + 1.5;
-        fireworks.push({
-          x,
-          y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          alpha: 1,
-          color,
-        });
-      }
-    }
-
-    function animateCanvas() {
-      ctx.clearRect(0, 0, cw, ch);
-
-      if (currentTheme === 'newyear') {
-        stars.forEach((s) => {
-          s.a += s.da;
-          if (s.a <= 0.1 || s.a >= 1) s.da *= -1;
-          ctx.fillStyle = `rgba(255,255,255,${s.a.toFixed(2)})`;
-          ctx.beginPath();
-          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-          ctx.fill();
-        });
-        if (triggerFireworkBurst) {
-          spawnFirework();
-          spawnFirework();
-          triggerFireworkBurst = false;
-        }
-        fireworks.forEach((f, idx) => {
-          f.x += f.vx;
-          f.y += f.vy;
-          f.vy += 0.04;
-          f.alpha -= 0.015;
-          if (f.alpha <= 0) {
-            fireworks.splice(idx, 1);
-            return;
-          }
-          ctx.globalAlpha = f.alpha;
-          ctx.fillStyle = f.color;
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, 2.2, 0, Math.PI * 2);
-          ctx.fill();
-        });
-        ctx.globalAlpha = 1;
-      } else if (currentTheme === 'christmas') {
-        ctx.fillStyle = 'rgba(255,255,255,0.82)';
-        snowflakes.forEach((f) => {
-          f.y += f.vy;
-          f.x += f.vx;
-          if (f.y > ch) { f.y = -5; f.x = Math.random() * cw; }
-          if (f.x > cw) f.x = 0;
-          if (f.x < 0) f.x = cw;
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          ctx.fill();
-        });
-      } else {
-        confetti.forEach((c) => {
-          c.y += c.vy;
-          if (c.y < -40) { c.y = ch + 40; c.x = Math.random() * cw; }
-          ctx.globalAlpha = 0.14;
-          ctx.fillStyle = c.color;
-          ctx.beginPath();
-          ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
-          ctx.fill();
-        });
-        ctx.globalAlpha = 1;
-      }
-
-      requestAnimationFrame(animateCanvas);
-    }
-
-    /******************************************************************
-     * 9. 초기화
-     ******************************************************************/
-    document.getElementById('customDateTime').value = themeDefaults.newyear.localInput;
+    // 초기화
+    document.getElementById('customDateTime').value = toLocalInputString(targetTimestampMs);
     updateSummary();
     tick();
     setInterval(tick, 200);
-    animateCanvas();
   </script>
 </body>
 </html>
