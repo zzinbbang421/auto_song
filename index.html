@@ -66,6 +66,17 @@
       background: linear-gradient(135deg, #dc2626, #ef4444);
       box-shadow: 0 8px 25px -5px rgba(239, 68, 68, 0.45);
     }
+    .fullscreen-ready-btn {
+      background: linear-gradient(135deg, #059669, #10b981);
+      box-shadow: 0 8px 25px -5px rgba(16, 185, 129, 0.4);
+      color: #ffffff;
+    }
+    .fullscreen-disabled-btn {
+      background: rgba(71, 85, 105, 0.45);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: #cbd5e1;
+      opacity: 0.72;
+    }
   </style>
 </head>
 <body class="min-h-screen text-slate-100 antialiased relative overflow-x-hidden">
@@ -158,14 +169,37 @@
             <button id="cancelDateBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white/10 text-xs text-slate-300 hover:bg-white/20">닫기</button>
           </div>
 
-          <div class="space-y-1 text-xs sm:text-sm text-slate-300">
-            <div>🎵 선택 곡: <strong id="selectedSongSummary" class="text-white">heavy serenade</strong></div>
-            <div>💬 선택 가사: <strong id="selectedLyricSummary" class="text-slate-100">02:20.05 구간</strong></div>
-            <div>
-              ⏱️ 가사 시점: <strong id="offsetReadout" class="font-mono text-amber-300">140.05초 (02:20.05)</strong>
-              <span class="mx-2 opacity-40">|</span>
-              🚀 <strong class="text-emerald-300">미리 재생 시작: <span id="songStartTimeDisplay" class="font-mono">23:57:40</span></strong>
+          <div class="space-y-1.5 text-xs sm:text-sm text-slate-300">
+            <div>🎵 선택 곡: <strong id="selectedSongSummary" class="text-white">heavy serenade (03:32)</strong></div>
+            <div>💬 선택 가사: <strong id="selectedLyricSummary" class="text-slate-100">02:20.64 구간</strong></div>
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span>
+                ⏱️ 가사 시점:
+                <button
+                  id="editOffsetToggleBtn"
+                  type="button"
+                  class="font-mono font-bold text-amber-300 underline decoration-amber-400/60 underline-offset-4 hover:text-amber-200 transition"
+                  title="클릭해서 가사 시점 직접 수정"
+                >
+                  <span id="offsetReadout">140.64초 (02:20.64)</span> ✎
+                </button>
+              </span>
+              <span class="opacity-40">|</span>
+              🚀 <strong class="text-emerald-300">미리 재생 시작: <span id="songStartTimeDisplay" class="font-mono">23:57:39</span></strong>
             </div>
+          </div>
+
+          <div id="inlineOffsetEditor" class="hidden flex-wrap items-center gap-2 bg-black/40 border border-amber-400/40 rounded-2xl p-3 max-w-2xl">
+            <label for="customOffsetInput" class="text-xs font-semibold text-amber-200">가사 시점 수정:</label>
+            <input
+              type="text"
+              id="customOffsetInput"
+              value="02:20.64"
+              placeholder="02:20.64 또는 140.64"
+              class="w-36 rounded-xl bg-slate-900 border border-white/15 px-3 py-1.5 text-xs sm:text-sm font-mono text-white focus:outline-none focus:border-amber-400"
+            />
+            <button id="applyOffsetBtn" type="button" class="accent-btn px-3.5 py-1.5 rounded-xl text-xs font-bold text-white">적용</button>
+            <button id="cancelOffsetBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white/10 text-xs text-slate-300 hover:bg-white/20">닫기</button>
           </div>
 
           <div class="pt-2 flex flex-wrap items-center gap-1.5">
@@ -177,39 +211,51 @@
           </div>
         </div>
 
-        <div class="w-full lg:w-80 space-y-3 bg-black/25 border border-white/10 rounded-2xl p-4">
-          <button
-            id="armBtn"
-            type="button"
-            class="w-full arm-setup-btn text-white font-bold py-3 px-4 rounded-xl text-sm transition hover:brightness-110 active:scale-[0.99] flex items-center justify-center gap-2"
-          >
-            <span id="armBtnIcon">🔴</span>
-            <span id="armBtnLabel">설정 중 (클릭하여 자동재생 켜기)</span>
-          </button>
-
-          <button
-            id="playNowBtn"
-            type="button"
-            class="w-full py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 text-xs font-semibold text-slate-100 transition"
-          >
-            ▶ 지금 선택 가사 구간부터 재생
-          </button>
-
-          <p id="armedStatusText" class="text-[11px] text-slate-400 leading-relaxed pt-1 border-t border-white/10">
-            설정 중 상태입니다. 버튼을 눌러 준비 완료(초록색)로 전환하면 대기합니다.
-          </p>
-
-          <div class="pt-1">
+        <div class="w-full lg:w-80 space-y-2.5">
+          <div class="space-y-3 bg-black/25 border border-white/10 rounded-2xl p-4">
             <button
-              id="guideToggleBtn"
+              id="armBtn"
               type="button"
-              aria-expanded="true"
-              class="w-full flex items-center justify-between px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-violet-100 transition"
+              class="w-full arm-setup-btn text-white font-bold py-3 px-4 rounded-xl text-sm transition hover:brightness-110 active:scale-[0.99] flex items-center justify-center gap-2"
             >
-              <span>📖 사용법</span>
-              <span id="guideArrow" class="font-mono text-sm">▴</span>
+              <span id="armBtnIcon">🔴</span>
+              <span id="armBtnLabel">설정 중 (클릭하여 자동재생 켜기)</span>
             </button>
+
+            <button
+              id="playNowBtn"
+              type="button"
+              class="w-full py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 text-xs font-semibold text-slate-100 transition"
+            >
+              ▶ 지금 선택 가사 구간부터 재생
+            </button>
+
+            <p id="armedStatusText" class="text-[11px] text-slate-400 leading-relaxed pt-1 border-t border-white/10">
+              설정 중 상태입니다. 버튼을 눌러 준비 완료(초록색)로 전환하면 대기합니다.
+            </p>
+
+            <div class="pt-1">
+              <button
+                id="guideToggleBtn"
+                type="button"
+                aria-expanded="true"
+                class="w-full flex items-center justify-between px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-violet-100 transition"
+              >
+                <span>📖 사용법</span>
+                <span id="guideArrow" class="font-mono text-sm">▴</span>
+              </button>
+            </div>
           </div>
+
+          <button
+            id="fullscreenBtn"
+            type="button"
+            aria-disabled="true"
+            class="w-full fullscreen-disabled-btn font-bold py-2.5 px-4 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-not-allowed"
+          >
+            <span id="fullscreenBtnIcon">⛶</span>
+            <span id="fullscreenBtnLabel">전체화면으로 보기</span>
+          </button>
         </div>
       </div>
     </section>
@@ -228,7 +274,7 @@
           <input
             id="ytUrlInput"
             type="text"
-            value="https://youtu.be/xED4wo87QFE?si=ieTS0MnCVIl2nUXC"
+            value="https://youtu.be/6Ycn9qZK09I?si=VRto2c6FhuX2w2SE"
             placeholder="유튜브 링크 또는 11자리 영상 ID 붙여넣기"
             class="w-full rounded-xl bg-black/35 border border-white/15 px-3 py-2.5 text-xs sm:text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-violet-400"
           />
@@ -284,7 +330,7 @@
           <textarea
             id="pasteTextarea"
             rows="4"
-            placeholder="PC 유튜브 [...더보기 → 스크립트 표시] 또는 LRC 가사를 붙여넣으세요.&#10;예) 02:20.05 원하는 가사 줄"
+            placeholder="PC 유튜브 [...더보기 → 스크립트 표시] 또는 LRC 가사를 붙여넣으세요.&#10;예) 02:20.64 원하는 가사 줄"
             class="w-full rounded-2xl bg-black/35 border border-white/15 p-3 text-xs sm:text-sm font-mono text-white placeholder:text-slate-500 focus:outline-none focus:border-violet-400"
           ></textarea>
           <div class="flex items-center justify-between gap-2">
@@ -316,10 +362,12 @@
     </div>
     <ol class="space-y-3.5 list-decimal list-inside text-base sm:text-[17px] leading-relaxed text-slate-100">
       <li>큰 시계나 단축키로 <strong class="text-white">목표 시각</strong>을 맞춥니다.</li>
-      <li>유튜브 링크를 넣고 <strong class="text-white">적용</strong>을 누릅니다(ㅁㅁㅁ음원 검색하고 나오는거 추천).</li>
-      <li>LRCLIB 검색이나 붙여넣기로 <strong class="text-white">가사 줄</strong>을 클릭해 시간만 고릅니다.</li>
+      <li>유튜브 링크를 넣고 <strong class="text-white">적용</strong>을 누릅니다.</li>
+      <li>LRCLIB 검색에서 영상과 시간이 같은 가사를 찾습니다.</li>
+      <li>가사 줄을 클릭하거나 가사 시점 ✎ 버튼으로 시간을 고릅니다.</li>
       <li><strong class="text-emerald-300">자동재생 대기</strong>를 켜면(초록색) <span class="text-emerald-300 font-semibold">미리 재생 시작</span> 시각에 0:00부터 울립니다.</li>
       <li>구간 확인은 <strong class="text-white">▶ 지금 선택 가사 구간부터 재생</strong>을 누르세요.</li>
+      <li>꼭 테스트하기를 통해 원하는 시간 설정이 잘 됐는지 확인하세요. 😊</li>
     </ol>
   </div>
 
@@ -340,16 +388,17 @@
 
   <script src="https://www.youtube.com/iframe_api"></script>
   <script>
-    const DEFAULT_VIDEO_ID = 'xED4wo87QFE';
+    const DEFAULT_VIDEO_ID = '6Ycn9qZK09I';
     const DEFAULT_LRC_QUERY = 'heavy serenade';
-    const DEFAULT_LYRIC_SEC = 140.05;
+    const DEFAULT_TRACK_DURATION_SEC = 212;
+    const DEFAULT_LYRIC_SEC = 140.64;
 
     let targetTimestampMs = new Date('2027-01-01T00:00:00+09:00').getTime();
     let currentVideoId = DEFAULT_VIDEO_ID;
     let pendingVideoId = DEFAULT_VIDEO_ID;
     let lastAutoSearchedVideoId = DEFAULT_VIDEO_ID;
-    let currentSongTitle = 'heavy serenade';
-    let parsedLyrics = [{ time: DEFAULT_LYRIC_SEC, text: '02:20.05 구간' }];
+    let currentSongTitle = 'heavy serenade (03:32)';
+    let parsedLyrics = [{ time: DEFAULT_LYRIC_SEC, text: '02:20.64 구간' }];
     let selectedLyricIdx = 0;
     let selectedSec = DEFAULT_LYRIC_SEC;
 
@@ -390,6 +439,29 @@
       return `${pad(mins)}:${pad(wholeSec)}`;
     }
 
+    function parseOffsetInput(raw) {
+      const trimmed = (raw || '').trim();
+      if (!trimmed) return null;
+      if (/^\d+(\.\d+)?$/.test(trimmed)) {
+        return Math.max(0, Number(trimmed));
+      }
+      const parts = trimmed.split(':');
+      if (parts.length === 2) {
+        const mins = Number(parts[0]);
+        const secs = Number(parts[1]);
+        if (!Number.isFinite(mins) || !Number.isFinite(secs) || mins < 0 || secs < 0) return null;
+        return Math.max(0, mins * 60 + secs);
+      }
+      if (parts.length === 3) {
+        const mins = Number(parts[0]);
+        const secs = Number(parts[1]);
+        const frac = Number('0.' + parts[2].replace(/\D/g, ''));
+        if (!Number.isFinite(mins) || !Number.isFinite(secs) || mins < 0 || secs < 0) return null;
+        return Math.max(0, mins * 60 + secs + (Number.isFinite(frac) ? frac : 0));
+      }
+      return null;
+    }
+
     function formatDateTimeKorean(ms) {
       const d = new Date(ms);
       return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${formatHMS(ms)}`;
@@ -410,6 +482,25 @@
       }, durationMs);
     }
 
+    function updateFullscreenButtonUI() {
+      const fsBtn = document.getElementById('fullscreenBtn');
+      const fsLabel = document.getElementById('fullscreenBtnLabel');
+      const isFs = Boolean(document.fullscreenElement);
+
+      fsBtn.classList.remove('fullscreen-ready-btn', 'fullscreen-disabled-btn');
+      if (isArmed) {
+        fsBtn.classList.add('fullscreen-ready-btn', 'hover:brightness-110', 'active:scale-[0.99]', 'cursor-pointer');
+        fsBtn.classList.remove('cursor-not-allowed');
+        fsBtn.setAttribute('aria-disabled', 'false');
+        fsLabel.textContent = isFs ? '전체화면 나가기' : '전체화면으로 보기';
+      } else {
+        fsBtn.classList.add('fullscreen-disabled-btn', 'cursor-not-allowed');
+        fsBtn.classList.remove('hover:brightness-110', 'active:scale-[0.99]', 'cursor-pointer');
+        fsBtn.setAttribute('aria-disabled', 'true');
+        fsLabel.textContent = '전체화면으로 보기';
+      }
+    }
+
     function updateArmButtonUI() {
       const btn = document.getElementById('armBtn');
       const icon = document.getElementById('armBtnIcon');
@@ -428,6 +519,7 @@
         label.textContent = '설정 중 (클릭하여 자동재생 켜기)';
         status.textContent = '설정 중 상태입니다. 버튼을 눌러 준비 완료(초록색)로 전환하면 대기합니다.';
       }
+      updateFullscreenButtonUI();
     }
 
     const guideToggleBtn = document.getElementById('guideToggleBtn');
@@ -491,6 +583,24 @@
       document.getElementById('customAlertModal').classList.add('hidden');
     });
 
+    document.getElementById('fullscreenBtn').addEventListener('click', async () => {
+      if (!isArmed) {
+        showAlertModal('전체화면 안내', '설정 중에는 전체화면이 불가능합니다.', 'fs-setup-blocked');
+        return;
+      }
+      try {
+        if (document.fullscreenElement) {
+          await document.exitFullscreen();
+        } else if (document.documentElement.requestFullscreen) {
+          await document.documentElement.requestFullscreen();
+        }
+      } catch (e) {
+        showAlertModal('전체화면 전환 실패', '브라우저 정책으로 전체화면 전환이 제한되었습니다.', 'fs-request-failed');
+      }
+    });
+
+    document.addEventListener('fullscreenchange', updateFullscreenButtonUI);
+
     function extractYouTubeId(input) {
       const trimmed = (input || '').trim();
       if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
@@ -527,7 +637,7 @@
 
       lastAutoSearchedVideoId = currentVideoId;
       document.getElementById('lrcSearchInput').value = cleaned;
-      searchLRCLIB(cleaned, { autoSelectFirst: false });
+      searchLRCLIB(cleaned, { autoSelectPreset: false });
     }
 
     function parseSyncedText(rawText) {
@@ -667,6 +777,7 @@
         btn.addEventListener('click', () => {
           selectedLyricIdx = idx;
           selectedSec = item.time;
+          document.getElementById('customOffsetInput').value = formatMMSS(selectedSec);
           hasTriggeredPlay = false;
           renderLyrics();
           updateSummary();
@@ -689,7 +800,8 @@
     function applyLrclibTrack(item, { fixedSec = null } = {}) {
       const lines = parseSyncedText(item.syncedLyrics);
       if (lines.length === 0) return;
-      currentSongTitle = `${item.artistName ? item.artistName + ' - ' : ''}${item.trackName || '제목 없음'}`.trim();
+      const durText = item.duration ? ` (${formatMMSS(item.duration)})` : '';
+      currentSongTitle = `${item.artistName ? item.artistName + ' - ' : ''}${item.trackName || '제목 없음'}${durText}`.trim();
       parsedLyrics = lines;
 
       let chosenIdx = 0;
@@ -708,6 +820,7 @@
       }
 
       selectedLyricIdx = chosenIdx;
+      document.getElementById('customOffsetInput').value = formatMMSS(selectedSec);
       hasTriggeredPlay = false;
       renderLyrics();
       updateSummary();
@@ -718,7 +831,7 @@
       }
     }
 
-    async function searchLRCLIB(query, { autoSelectFirst = false } = {}) {
+    async function searchLRCLIB(query, { autoSelectPreset = false } = {}) {
       const statusEl = document.getElementById('lrcStatusMsg');
       const resultsEl = document.getElementById('lrcResults');
       const q = (query || '').trim();
@@ -760,8 +873,15 @@
           resultsEl.appendChild(btn);
         });
 
-        if (autoSelectFirst) {
-          applyLrclibTrack(syncedList[0], { fixedSec: DEFAULT_LYRIC_SEC });
+        if (autoSelectPreset) {
+          const matchedDuration = syncedList.reduce((best, item) => {
+            if (!item.duration) return best;
+            const diff = Math.abs(Math.round(item.duration) - DEFAULT_TRACK_DURATION_SEC);
+            if (!best || diff < best.diff) return { item, diff };
+            return best;
+          }, null);
+          const chosen = matchedDuration ? matchedDuration.item : syncedList[0];
+          applyLrclibTrack(chosen, { fixedSec: DEFAULT_LYRIC_SEC });
         }
       } catch (e) {
         statusEl.textContent = '검색 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.';
@@ -836,6 +956,11 @@
           : '';
         document.getElementById('celebrationLyric').textContent = lyricTxt;
         document.getElementById('celebrationBanner').classList.remove('hidden');
+
+        if (isArmed) {
+          isArmed = false;
+          updateArmButtonUI();
+        }
       }
     }
 
@@ -863,6 +988,30 @@
       }
     });
 
+    function openOffsetEditor() {
+      document.getElementById('customOffsetInput').value = formatMMSS(selectedSec);
+      document.getElementById('inlineOffsetEditor').classList.remove('hidden');
+      document.getElementById('inlineOffsetEditor').classList.add('flex');
+    }
+    document.getElementById('editOffsetToggleBtn').addEventListener('click', openOffsetEditor);
+    document.getElementById('cancelOffsetBtn').addEventListener('click', () => {
+      document.getElementById('inlineOffsetEditor').classList.add('hidden');
+      document.getElementById('inlineOffsetEditor').classList.remove('flex');
+    });
+    document.getElementById('applyOffsetBtn').addEventListener('click', () => {
+      const parsed = parseOffsetInput(document.getElementById('customOffsetInput').value);
+      if (parsed === null) {
+        showAlertModal('형식을 확인해 주세요', '02:20.64 또는 140.64처럼 입력해 주세요.', 'bad-offset');
+        return;
+      }
+      selectedSec = Number(parsed.toFixed(2));
+      hasTriggeredPlay = false;
+      document.getElementById('inlineOffsetEditor').classList.add('hidden');
+      document.getElementById('inlineOffsetEditor').classList.remove('flex');
+      renderLyrics();
+      updateSummary();
+    });
+
     document.querySelectorAll('.shortcut-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const type = btn.dataset.shortcut;
@@ -883,26 +1032,35 @@
       });
     });
 
+    function armTimerWithCue() {
+      isArmed = true;
+      hasTriggeredPlay = false;
+      updateArmButtonUI();
+      if (ytReady && ytPlayer && currentVideoId) {
+        ytPlayer.cueVideoById({ videoId: currentVideoId, startSeconds: 0 });
+      }
+    }
+
     document.getElementById('testTimerBtn').addEventListener('click', () => {
       const nowMs = Date.now();
       const testTargetMs = computeTestTargetMs(nowMs, selectedSec);
       setTarget(testTargetMs, '🧪 테스트');
+      armTimerWithCue();
       showAutoDismissToast(`${formatHMS(testTargetMs)}에 가사가 들립니다`);
     });
 
     document.getElementById('armBtn').addEventListener('click', () => {
-      isArmed = !isArmed;
-      hasTriggeredPlay = false;
-      updateArmButtonUI();
-      if (isArmed) {
+      if (!isArmed) {
+        armTimerWithCue();
         if (targetTimestampMs <= Date.now()) {
           showAlertModal('목표 시각이 이미 지났어요', '미래 시각을 설정한 뒤 다시 준비 완료를 눌러주세요.', `arm-past-${targetTimestampMs}`);
         } else if (targetTimestampMs - selectedSec * 1000 < Date.now() - 1500) {
           showAlertModal('시작 시각이 이미 지났어요', `선택한 가사(${formatMMSS(selectedSec)}) 기준 미리 재생 시작 시각이 현재보다 빠릅니다.`, `arm-start-past-${targetTimestampMs}-${selectedSec}`);
         }
-        if (ytReady && ytPlayer && currentVideoId) {
-          ytPlayer.cueVideoById({ videoId: currentVideoId, startSeconds: 0 });
-        }
+      } else {
+        isArmed = false;
+        hasTriggeredPlay = false;
+        updateArmButtonUI();
       }
     });
 
@@ -947,10 +1105,10 @@
     });
 
     document.getElementById('lrcSearchBtn').addEventListener('click', () => {
-      searchLRCLIB(document.getElementById('lrcSearchInput').value, { autoSelectFirst: false });
+      searchLRCLIB(document.getElementById('lrcSearchInput').value, { autoSelectPreset: false });
     });
     document.getElementById('lrcSearchInput').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') searchLRCLIB(e.target.value, { autoSelectFirst: false });
+      if (e.key === 'Enter') searchLRCLIB(e.target.value, { autoSelectPreset: false });
     });
 
     document.getElementById('parsePasteBtn').addEventListener('click', () => {
@@ -964,6 +1122,7 @@
       parsedLyrics = lines;
       selectedLyricIdx = 0;
       selectedSec = lines[0].time;
+      document.getElementById('customOffsetInput').value = formatMMSS(selectedSec);
       currentSongTitle = '붙여넣은 싱크 가사';
       hasTriggeredPlay = false;
       status.textContent = `총 ${lines.length}줄 변환 완료!`;
@@ -973,13 +1132,14 @@
     });
 
     document.getElementById('customDateTime').value = toLocalInputString(targetTimestampMs);
+    document.getElementById('customOffsetInput').value = formatMMSS(selectedSec);
     updateArmButtonUI();
     renderLyrics();
     updateSummary();
     tick();
     setInterval(tick, 200);
     setGuideOpen(true);
-    searchLRCLIB(DEFAULT_LRC_QUERY, { autoSelectFirst: true });
+    searchLRCLIB(DEFAULT_LRC_QUERY, { autoSelectPreset: true });
   </script>
 </body>
 </html>
