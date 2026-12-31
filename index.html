@@ -201,7 +201,7 @@
                 class="font-mono font-bold text-white underline decoration-violet-400/70 underline-offset-4 hover:text-amber-300 transition"
                 title="클릭해서 목표 날짜/시간 바로 수정"
               >
-                <span id="targetTimeDisplay">2027-01-01 00:00:00</span> ✎
+                <span id="targetTimeDisplay">--</span> ✎
               </button>
               <span id="shortcutLabel" class="px-2 py-0.5 rounded-full bg-white/10 text-violet-200 text-xs font-semibold">🎆 새해</span>
             </div>
@@ -289,10 +289,10 @@
             <button
               id="armBtn"
               type="button"
-              class="w-full arm-setup-btn text-white font-bold py-3 px-4 rounded-xl text-sm transition hover:brightness-110 active:scale-[0.99] flex items-center justify-center gap-2"
+              class="w-full arm-ready-btn text-white font-bold py-3 px-4 rounded-xl text-sm transition hover:brightness-110 active:scale-[0.99] flex items-center justify-center gap-2"
             >
-              <span id="armBtnIcon">🔴</span>
-              <span id="armBtnLabel">설정 중 (클릭하여 자동재생 켜기)</span>
+              <span id="armBtnIcon">🟢</span>
+              <span id="armBtnLabel">자동재생 대기 중 (해제하려면 클릭)</span>
             </button>
 
             <button
@@ -370,8 +370,8 @@
           <button
             id="fullscreenBtn"
             type="button"
-            aria-disabled="true"
-            class="w-full fullscreen-disabled-btn font-bold py-2.5 px-4 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-not-allowed"
+            aria-disabled="false"
+            class="w-full fullscreen-ready-btn font-bold py-2.5 px-4 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-pointer"
           >
             <span id="fullscreenBtnIcon">⛶</span>
             <span id="fullscreenBtnLabel">전체화면으로 보기</span>
@@ -435,7 +435,7 @@
           <div class="space-y-1">
             <div class="text-xs text-slate-400">현재 시각 / 목표 시각</div>
             <div class="font-mono text-sm text-emerald-300 font-bold" id="focusLiveClock">--:--:--</div>
-            <div class="font-mono text-base sm:text-lg text-white font-bold" id="focusTargetTime">2027-01-01 00:00:00</div>
+            <div class="font-mono text-base sm:text-lg text-white font-bold" id="focusTargetTime">--</div>
           </div>
 
           <div id="focusClockGrid" class="grid grid-cols-4 gap-2">
@@ -593,7 +593,12 @@
     </div>
     <div class="space-y-1.5">
       <p class="text-sm sm:text-base text-violet-200">
-        <a href="./guide.html" class="underline font-semibold text-amber-300 hover:text-amber-200">
+        <a
+          href="./guide.html"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="underline font-semibold text-amber-300 hover:text-amber-200"
+        >
           자세한 설정법·MV 싱크 가이드 보기
         </a>
       </p>
@@ -608,6 +613,7 @@
       <li>LRCLIB 검색에서 영상과 시간이 같은 가사를 찾습니다.</li>
       <li>가사 줄을 클릭하거나 가사 시점 ✎ 버튼으로 시간을 고릅니다.</li>
       <li><strong class="text-emerald-300">자동재생 대기</strong>를 켜면(초록색) <span class="text-emerald-300 font-semibold">미리 재생 시작</span> 시각에 0:00부터 울립니다.</li>
+      <li>목표 시각이 이미 지난 뒤 대기 버튼을 누르면 <strong class="text-amber-300">경과 초만큼 이동해 동기화 재생</strong>됩니다.</li>
       <li>구간 확인은 <strong class="text-white">▶ 지금 선택 가사 구간부터 재생</strong>을 누르세요.</li>
       <li>꼭 테스트하기를 통해 원하는 시간 설정이 잘 됐는지 확인하세요. 😊</li>
     </ol>
@@ -636,6 +642,11 @@
     const PLAYBACK_LEAD_MS = 650; // 플레이어 초기 버퍼링/디코딩 지연 보정
     const PRE_WARM_LEAD_MS = 100000; // 광고회피기동장치 ON 시 1분 40초 전 무음 예열
     const DEFAULT_BG_CSS = 'radial-gradient(circle at 20% 20%, #1e1b4b 0%, #090d1f 55%, #03050d 100%)';
+
+    function getNextNewYearMs() {
+      const nextYear = new Date().getFullYear() + 1;
+      return new Date(`${nextYear}-01-01T00:00:00+09:00`).getTime();
+    }
 
     function trackEvent(eventName, params = {}) {
       window.dataLayer = window.dataLayer || [];
@@ -675,7 +686,7 @@
       { time: 178, text: "We're blooming, yeah we're blooming, baby We're blooming, can you hug me?" },
     ];
 
-    let targetTimestampMs = new Date('2027-01-01T00:00:00+09:00').getTime();
+    let targetTimestampMs = getNextNewYearMs();
     let currentVideoId = DEFAULT_VIDEO_ID;
     let pendingVideoId = DEFAULT_VIDEO_ID;
     let lastAutoSearchedVideoId = DEFAULT_VIDEO_ID;
@@ -685,7 +696,7 @@
     if (selectedLyricIdx < 0) selectedLyricIdx = 0;
     let selectedSec = DEFAULT_LYRIC_SEC;
 
-    let isArmed = false;
+    let isArmed = true; // 기본값: 자동재생 대기(초록색) ON
     let autoSyncEnabled = true;
     let snowEnabled = true;
     let isFocusMode = false;
@@ -1358,6 +1369,33 @@
       tryUnmuteWithCheck();
     }
 
+    function triggerCatchUpPlay() {
+      if (!ytReady || !ytPlayer || !currentVideoId) {
+        showAlertModal('영상이 아직 없어요', '유튜브 링크를 넣고 [적용]을 먼저 눌러주세요.', 'catchup-no-video');
+        return;
+      }
+
+      const elapsedSec = Math.max(0, (Date.now() - targetTimestampMs) / 1000);
+      const startSec = Math.max(0, Number((selectedSec + elapsedSec + PLAYBACK_LEAD_MS / 1000).toFixed(2)));
+      const duration = typeof ytPlayer.getDuration === 'function' ? ytPlayer.getDuration() : 0;
+
+      if (duration > 0 && startSec >= duration - 1) {
+        showAlertModal('재생 구간 종료', '목표 시각이 너무 많이 지나 곡 길이를 넘겼습니다.', 'past-duration');
+        return;
+      }
+
+      if (loadedVideoId === currentVideoId) {
+        ytPlayer.seekTo(startSec, true);
+        ytPlayer.playVideo();
+      } else {
+        ytPlayer.loadVideoById({ videoId: currentVideoId, startSeconds: startSec });
+        loadedVideoId = currentVideoId;
+      }
+
+      showAutoDismissToast(`경과 시간 동기화: ${formatMMSS(startSec)}부터 재생`, 3200);
+      tryUnmuteWithCheck();
+    }
+
     function playAtSelectedSecManual() {
       if (!ytReady || !ytPlayer || !currentVideoId) {
         showAlertModal('영상이 아직 없어요', '먼저 유튜브 링크를 넣고 [적용]을 눌러주세요.', 'manual-no-video');
@@ -1588,18 +1626,10 @@
           showAlertModal('영상이 아직 없어요', '유튜브 링크를 넣고 [적용]을 먼저 눌러주세요.', 'no-video');
         } else if (targetTimestampMs <= now) {
           hasTriggeredPlay = true;
-          showAlertModal(
-            '목표 시각이 이미 지났어요',
-            '설정한 목표 시각이 현재 시각보다 과거입니다. 단축키나 시계 클릭으로 미래 시각을 다시 지정해 주세요.',
-            `past-target-${targetTimestampMs}`
-          );
+          triggerCatchUpPlay();
         } else if (songStartMs < now - 1500) {
           hasTriggeredPlay = true;
-          showAlertModal(
-            '시작 시각이 이미 지났어요',
-            `선택한 가사(${formatMMSS(selectedSec)}) 기준 미리 재생 시작 시각이 현재보다 빠릅니다. [테스트하기]를 누르거나 앞쪽 가사를 선택해 주세요.`,
-            `past-start-${targetTimestampMs}-${selectedSec}`
-          );
+          triggerCatchUpPlay();
         } else if (now >= songStartMs) {
           hasTriggeredPlay = true;
           triggerAutoPlayFromZero();
@@ -1654,9 +1684,6 @@
       setTarget(ms, '직접 설정');
       document.getElementById('inlineTargetEditor').classList.add('hidden');
       document.getElementById('inlineTargetEditor').classList.remove('flex');
-      if (ms <= Date.now()) {
-        showAlertModal('과거 시각이 선택됐어요', '목표 시각이 현재보다 과거입니다. 정각 자동 재생을 원하면 미래 시각으로 맞춰주세요.', `input-past-${ms}`);
-      }
     });
 
     function openOffsetEditor() {
@@ -1689,7 +1716,7 @@
         const type = btn.dataset.shortcut;
         const now = new Date();
         if (type === 'newyear') {
-          setTarget(new Date('2027-01-01T00:00:00+09:00').getTime(), '🎆 새해');
+          setTarget(getNextNewYearMs(), '🎆 새해');
         } else if (type === 'christmas') {
           let y = now.getFullYear();
           const t = new Date(`${y}-12-25T00:00:00+09:00`);
@@ -1736,9 +1763,8 @@
       if (!isArmed) {
         armTimerWithCue();
         if (targetTimestampMs <= Date.now()) {
-          showAlertModal('목표 시각이 이미 지났어요', '미래 시각을 설정한 뒤 다시 준비 완료를 눌러주세요.', `arm-past-${targetTimestampMs}`);
-        } else if (targetTimestampMs - selectedSec * 1000 < Date.now() - 1500) {
-          showAlertModal('시작 시각이 이미 지났어요', `선택한 가사(${formatMMSS(selectedSec)}) 기준 미리 재생 시작 시각이 현재보다 빠릅니다.`, `arm-start-past-${targetTimestampMs}-${selectedSec}`);
+          hasTriggeredPlay = true;
+          triggerCatchUpPlay();
         }
       } else {
         isArmed = false;
