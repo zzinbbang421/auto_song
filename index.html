@@ -114,11 +114,46 @@
   </style>
 </head>
 <body class="min-h-screen text-slate-100 antialiased relative overflow-x-hidden">
+  <!-- 새해 정각 전용 인사 오버레이 (목표 도달 알림보다 위쪽 레이어) -->
+  <div
+    id="newYearGreetingPopup"
+    class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[10002] floating-popover rounded-2xl px-6 py-4 text-lg sm:text-2xl font-black text-amber-200 border border-amber-300/60 transition-opacity duration-1000 opacity-0 max-w-[calc(100vw-2rem)] text-center pointer-events-none"
+  >
+    새해 복 많이 받으세요😊😊!! -불타는고구마
+  </div>
+
   <div
     id="testToastPopup"
-    class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-[10001] floating-popover rounded-2xl px-6 py-4 text-base sm:text-lg font-bold text-emerald-200 border border-emerald-400/50 transition-opacity duration-300 max-w-[calc(100vw-2rem)] text-center"
+    class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[10001] floating-popover rounded-2xl px-6 py-4 text-base sm:text-lg font-bold text-emerald-200 border border-emerald-400/50 transition-opacity duration-300 max-w-[calc(100vw-2rem)] text-center"
   >
     <span id="testToastText"></span>
+  </div>
+
+  <!-- 소리 켜기 오버레이 (일반 모드: 테스트하기 버튼 위 / 포커스 모드: 콘솔 위) -->
+  <div
+    id="autoplayNotice"
+    class="hidden fixed z-[10000] floating-popover rounded-2xl p-3.5 border border-amber-400/60 bg-slate-950/95 shadow-2xl w-[min(22rem,calc(100vw-1.5rem))] space-y-2.5"
+  >
+    <div class="flex items-start justify-between gap-2">
+      <div class="text-xs sm:text-sm text-amber-100 leading-snug">
+        <strong>브라우저 정책으로 소리가 꺼진 채 재생 중일 수 있어요.</strong>
+      </div>
+      <button
+        id="autoplayNoticeCloseBtn"
+        type="button"
+        aria-label="소리 켜기 안내 닫기"
+        class="shrink-0 text-slate-300 hover:text-white px-2 py-0.5 rounded-lg bg-white/10 text-xs font-bold transition"
+      >
+        ✕
+      </button>
+    </div>
+    <button
+      id="unmuteNowBtn"
+      type="button"
+      class="w-full px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm hover:brightness-110 transition"
+    >
+      🔊 지금 소리 켜기
+    </button>
   </div>
 
   <div id="pageContainer" class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-9 space-y-6 transition-all duration-300">
@@ -135,15 +170,6 @@
         <span id="liveClockDisplay" class="font-mono text-lg sm:text-xl font-bold text-emerald-300">--:--:--</span>
       </div>
     </header>
-
-    <div id="autoplayNotice" class="hidden glass-panel rounded-2xl p-4 border border-amber-400/40 bg-amber-500/15 flex flex-wrap items-center justify-between gap-3">
-      <div class="text-xs sm:text-sm text-amber-100">
-        <strong>브라우저 정책으로 소리가 꺼진 채 재생 중일 수 있어요.</strong> 아래 버튼을 눌러 소리를 켜주세요.
-      </div>
-      <button id="unmuteNowBtn" type="button" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm hover:brightness-110 transition">
-        🔊 지금 소리 켜기
-      </button>
-    </div>
 
     <div id="celebrationBanner" class="hidden glass-panel rounded-2xl p-5 border border-amber-300/40 bg-gradient-to-r from-violet-600/25 via-fuchsia-600/25 to-amber-500/25 text-center">
       <p id="celebrationTitle" class="text-xl sm:text-2xl font-black text-white"></p>
@@ -513,7 +539,7 @@
     const DEFAULT_VIDEO_ID = '6Ycn9qZK09I';
     const DEFAULT_TRACK_DURATION_SEC = 212;
     const DEFAULT_LYRIC_SEC = 148; // 02:28
-    const PLAYBACK_LEAD_MS = 650; // 플레이어 초기 버퍼링/디코딩 지연 보정 (400~1000ms 조절 가능)
+    const PLAYBACK_LEAD_MS = 650; // 플레이어 초기 버퍼링/디코딩 지연 보정
     const PRE_WARM_LEAD_MS = 100000; // 광고회피기동장치 ON 시 1분 40초 전 무음 예열
 
     const DEFAULT_LYRICS = [
@@ -566,6 +592,8 @@
     let lastAlertKey = '';
     let lastAlertAt = 0;
     let toastTimer = null;
+    let newYearHoldTimer = null;
+    let newYearHideTimer = null;
 
     let ytPlayer = null;
     let ytReady = false;
@@ -626,6 +654,68 @@
       return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${formatHMS(ms)}`;
     }
 
+    function isNewYearTarget() {
+      const label = (document.getElementById('shortcutLabel').textContent || '').trim();
+      if (label.includes('새해')) return true;
+      const d = new Date(targetTimestampMs);
+      return d.getMonth() === 0 && d.getDate() === 1 && d.getHours() === 0 && d.getMinutes() === 0 && d.getSeconds() === 0;
+    }
+
+    function showNewYearGreeting() {
+      const el = document.getElementById('newYearGreetingPopup');
+      if (newYearHoldTimer) clearTimeout(newYearHoldTimer);
+      if (newYearHideTimer) clearTimeout(newYearHideTimer);
+      el.classList.remove('hidden', 'opacity-0');
+      el.classList.add('opacity-100');
+      newYearHoldTimer = setTimeout(() => {
+        el.classList.remove('opacity-100');
+        el.classList.add('opacity-0');
+        newYearHideTimer = setTimeout(() => el.classList.add('hidden'), 1000);
+      }, 3500);
+    }
+
+    function hideNewYearGreetingImmediate() {
+      const el = document.getElementById('newYearGreetingPopup');
+      if (newYearHoldTimer) clearTimeout(newYearHoldTimer);
+      if (newYearHideTimer) clearTimeout(newYearHideTimer);
+      el.classList.remove('opacity-100');
+      el.classList.add('opacity-0', 'hidden');
+    }
+
+    function positionAutoplayNotice() {
+      const notice = document.getElementById('autoplayNotice');
+      if (notice.classList.contains('hidden')) return;
+
+      const noticeWidth = Math.min(352, window.innerWidth - 24);
+      notice.style.width = `${noticeWidth}px`;
+
+      if (isFocusMode) {
+        const panel = document.getElementById('focusSummaryPanel');
+        const rect = panel.getBoundingClientRect();
+        const left = Math.min(Math.max(12, rect.left + (rect.width - noticeWidth) / 2), window.innerWidth - noticeWidth - 12);
+        const top = Math.max(12, rect.top - notice.offsetHeight - 10);
+        notice.style.left = `${left}px`;
+        notice.style.top = `${top}px`;
+      } else {
+        const btn = document.getElementById('testTimerBtn');
+        const rect = btn.getBoundingClientRect();
+        const left = Math.min(Math.max(12, rect.left), window.innerWidth - noticeWidth - 12);
+        const top = Math.max(12, rect.top - notice.offsetHeight - 10);
+        notice.style.left = `${left}px`;
+        notice.style.top = `${top}px`;
+      }
+    }
+
+    function showAutoplayNotice() {
+      const notice = document.getElementById('autoplayNotice');
+      notice.classList.remove('hidden');
+      positionAutoplayNotice();
+    }
+
+    function hideAutoplayNotice() {
+      document.getElementById('autoplayNotice').classList.add('hidden');
+    }
+
     function showAutoDismissToast(message, durationMs = 4200) {
       const popup = document.getElementById('testToastPopup');
       const textEl = document.getElementById('testToastText');
@@ -655,6 +745,7 @@
       isFocusMode = Boolean(enabled);
       document.body.classList.toggle('focus-mode', isFocusMode);
       updateFullscreenButtonUI();
+      setTimeout(positionAutoplayNotice, 50);
     }
 
     function resetFocusStatusUI() {
@@ -742,9 +833,11 @@
     });
     window.addEventListener('resize', () => {
       if (!guidePopover.classList.contains('hidden')) positionGuidePopover();
+      positionAutoplayNotice();
     });
     window.addEventListener('scroll', () => {
       if (!guidePopover.classList.contains('hidden')) positionGuidePopover();
+      positionAutoplayNotice();
     }, { passive: true });
     document.addEventListener('click', (e) => {
       if (!guidePopover.classList.contains('hidden') && !guidePopover.contains(e.target) && !guideToggleBtn.contains(e.target)) {
@@ -988,9 +1081,9 @@
           const mutedNow = typeof ytPlayer.isMuted === 'function' ? ytPlayer.isMuted() : false;
           const volNow = typeof ytPlayer.getVolume === 'function' ? ytPlayer.getVolume() : 100;
           if (mutedNow || volNow === 0) {
-            document.getElementById('autoplayNotice').classList.remove('hidden');
+            showAutoplayNotice();
           } else {
-            document.getElementById('autoplayNotice').classList.add('hidden');
+            hideAutoplayNotice();
           }
         } catch (e) {}
       }, 350);
@@ -1030,16 +1123,6 @@
       }
 
       tryUnmuteWithCheck();
-
-      setTimeout(() => {
-        try {
-          if (ytPlayer.getPlayerState() !== YT.PlayerState.PLAYING) {
-            ytPlayer.mute();
-            ytPlayer.playVideo();
-            document.getElementById('autoplayNotice').classList.remove('hidden');
-          }
-        } catch (e) {}
-      }, 900);
     }
 
     function playAtSelectedSecManual() {
@@ -1213,6 +1296,7 @@
       document.getElementById('customDateTime').value = toLocalInputString(ms);
       document.getElementById('shortcutLabel').textContent = labelText;
       document.getElementById('celebrationBanner').classList.add('hidden');
+      hideNewYearGreetingImmediate();
       resetFocusStatusUI();
       hasCelebrated = false;
       hasPreWarmed = false;
@@ -1305,6 +1389,9 @@
         document.getElementById('focusStatusDot').className = 'w-2.5 h-2.5 rounded-full bg-amber-300';
         document.getElementById('focusStatusText').textContent = '🎉 목표 시각 도달!';
 
+        if (isNewYearTarget()) {
+          showNewYearGreeting();
+        }
         showAutoDismissToast(titleMsg, 5000);
 
         if (isArmed) {
@@ -1422,13 +1509,17 @@
       }
     });
 
+    document.getElementById('autoplayNoticeCloseBtn').addEventListener('click', () => {
+      hideAutoplayNotice();
+    });
+
     document.getElementById('unmuteNowBtn').addEventListener('click', () => {
       if (ytReady && ytPlayer) {
         if (typeof ytPlayer.setVolume === 'function') ytPlayer.setVolume(100);
         ytPlayer.unMute();
         ytPlayer.playVideo();
       }
-      document.getElementById('autoplayNotice').classList.add('hidden');
+      hideAutoplayNotice();
     });
 
     document.getElementById('playNowBtn').addEventListener('click', () => playAtSelectedSecManual());
