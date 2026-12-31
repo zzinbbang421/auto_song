@@ -96,6 +96,7 @@
     body.focus-mode #topHeader,
     body.focus-mode #topTimerSection,
     body.focus-mode #lyricsSection,
+    body.focus-mode #commentsSection,
     body.focus-mode #ytInputRow,
     body.focus-mode #ytHelperNote,
     body.focus-mode #guidePopover {
@@ -536,6 +537,46 @@
         </div>
       </section>
     </main>
+
+    <!-- 실시간 익명 댓글 · 대댓글 (Firebase Firestore) -->
+    <section id="commentsSection" class="glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-white">💬 실시간 댓글 · 대댓글</h2>
+          <p class="text-xs text-slate-400">로그인 없이 닉네임만으로 작성 가능하며, 새 글과 답글이 실시간으로 반영됩니다.</p>
+        </div>
+        <span id="commentCountBadge" class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-emerald-300 font-mono">0개</span>
+      </div>
+
+      <div class="space-y-2.5">
+        <input
+          id="c-nick"
+          type="text"
+          maxlength="20"
+          placeholder="닉네임 (비우면 익명)"
+          class="w-full sm:w-64 rounded-xl bg-black/35 border border-white/15 px-3.5 py-2 text-xs sm:text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-violet-400"
+        />
+        <textarea
+          id="c-text"
+          rows="3"
+          maxlength="400"
+          placeholder="댓글을 입력하세요 (즉시 등록됩니다)"
+          class="w-full rounded-2xl bg-black/35 border border-white/15 p-3 text-xs sm:text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-violet-400 resize-vertical"
+        ></textarea>
+        <div class="flex items-center justify-between gap-2">
+          <span id="c-status" class="text-xs text-slate-400"></span>
+          <button
+            id="c-submit"
+            type="button"
+            class="accent-btn px-5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white hover:brightness-110 transition"
+          >
+            등록
+          </button>
+        </div>
+      </div>
+
+      <div id="c-list" class="space-y-3 pt-2"></div>
+    </section>
 
     <footer class="pt-2 pb-4 text-center text-xs text-slate-400">
       Made by <strong class="text-slate-200">Burnt Sweet Potato</strong> · v.1.0.0
@@ -1797,6 +1838,229 @@
     setInterval(tick, 200);
     setGuideOpen(true);
     initYouTubePlayer();
+  </script>
+
+  <!-- Firebase Firestore 실시간 익명 댓글 · 대댓글 모듈 -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      onSnapshot,
+      query,
+      orderBy,
+      serverTimestamp,
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD0OpL3MmK26cyQAo5giS4Q3QI8H_UFumw",
+      authDomain: "autosong-2c2f2.firebaseapp.com",
+      projectId: "autosong-2c2f2",
+      storageBucket: "autosong-2c2f2.firebasestorage.app",
+      messagingSenderId: "233043500858",
+      appId: "1:233043500858:web:e9b6a47adc59f63c2dfa03",
+      measurementId: "G-GEH4KSHRWD",
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const colRef = collection(db, "comments");
+
+    const nickInput = document.getElementById("c-nick");
+    const textInput = document.getElementById("c-text");
+    const submitBtn = document.getElementById("c-submit");
+    const statusEl = document.getElementById("c-status");
+    const listEl = document.getElementById("c-list");
+    const countBadge = document.getElementById("commentCountBadge");
+
+    const COOLDOWN_MS = 15000;
+    const LAST_POST_KEY = "autosong_last_comment_meta";
+
+    const escapeHtml = (s) =>
+      String(s ?? "").replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      }[m]));
+
+    function setCommentStatus(msg, isError = false) {
+      statusEl.textContent = msg;
+      statusEl.className = `text-xs ${isError ? "text-rose-300" : "text-emerald-300"}`;
+    }
+
+    function checkSpamGuard(text) {
+      const normalized = text.replace(/\s+/g, " ").trim().toLowerCase();
+      const urlMatches = normalized.match(/https?:\/\/|www\./g) || [];
+      if (urlMatches.length >= 2) {
+        return "링크가 너무 많이 포함된 댓글은 등록할 수 없습니다.";
+      }
+      try {
+        const raw = localStorage.getItem(LAST_POST_KEY);
+        if (raw) {
+          const prev = JSON.parse(raw);
+          const elapsed = Date.now() - (prev.at || 0);
+          if (elapsed < COOLDOWN_MS) {
+            const remain = Math.ceil((COOLDOWN_MS - elapsed) / 1000);
+            return `도배 방지를 위해 ${remain}초 후에 다시 남겨주세요.`;
+          }
+          if (prev.text === normalized) {
+            return "방금과 같은 내용의 댓글은 연속으로 등록할 수 없습니다.";
+          }
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function recordSpamGuard(text) {
+      const normalized = text.replace(/\s+/g, " ").trim().toLowerCase();
+      try {
+        localStorage.setItem(LAST_POST_KEY, JSON.stringify({ at: Date.now(), text: normalized }));
+      } catch (e) {}
+    }
+
+    async function postComment(text, parentId = null, customNick = null) {
+      const nick = (customNick ?? nickInput.value).trim().slice(0, 20) || "익명";
+      const cleanText = text.trim().slice(0, 400);
+      if (cleanText.length < 2) {
+        setCommentStatus("댓글은 2자 이상 입력해 주세요.", true);
+        return false;
+      }
+      const blocked = checkSpamGuard(cleanText);
+      if (blocked) {
+        setCommentStatus(blocked, true);
+        return false;
+      }
+
+      await addDoc(colRef, {
+        nick,
+        text: cleanText,
+        parentId: parentId || null,
+        createdAt: serverTimestamp(),
+      });
+      recordSpamGuard(cleanText);
+      return true;
+    }
+
+    submitBtn.addEventListener("click", async () => {
+      const text = textInput.value.trim();
+      if (!text) {
+        setCommentStatus("댓글 내용을 입력해 주세요.", true);
+        return;
+      }
+      submitBtn.disabled = true;
+      setCommentStatus("등록 중...");
+      try {
+        const ok = await postComment(text, null);
+        if (ok) {
+          textInput.value = "";
+          setCommentStatus("등록 완료! 실시간으로 반영됩니다.");
+        }
+      } catch (err) {
+        setCommentStatus("등록 실패: Firestore 규칙이나 네트워크를 확인해 주세요.", true);
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    window.replyComment = async (parentId) => {
+      const defaultNick = nickInput.value.trim() || "익명";
+      const nick = window.prompt("닉네임 (비우면 익명)", defaultNick);
+      if (nick === null) return;
+      const text = window.prompt("대댓글 내용을 입력하세요 (2자 이상)");
+      if (!text || !text.trim()) return;
+      try {
+        const ok = await postComment(text, parentId, nick);
+        if (ok) {
+          setCommentStatus("답글이 등록됐습니다.");
+        }
+      } catch (err) {
+        setCommentStatus("답글 등록 실패: Firestore 규칙을 확인해 주세요.", true);
+      }
+    };
+
+    function renderReplyCard(r) {
+      return `
+        <div class="mt-2 ml-4 sm:ml-6 p-3 rounded-xl bg-black/40 border-l-2 border-violet-400">
+          <div class="text-xs text-violet-300 font-semibold mb-1">↳ ${escapeHtml(r.nick)}</div>
+          <div class="text-xs sm:text-sm text-slate-100 whitespace-pre-wrap break-words">${escapeHtml(r.text)}</div>
+        </div>
+      `;
+    }
+
+    const q = query(colRef, orderBy("createdAt", "asc"));
+    onSnapshot(
+      q,
+      (snapshot) => {
+        const docs = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+        countBadge.textContent = `${docs.length}개`;
+
+        const roots = docs.filter((d) => !d.parentId);
+        const rootIdSet = new Set(roots.map((d) => d.id));
+        const repliesByParent = new Map();
+        const orphanGroups = new Map();
+
+        for (const doc of docs) {
+          if (!doc.parentId) continue;
+          if (rootIdSet.has(doc.parentId)) {
+            if (!repliesByParent.has(doc.parentId)) repliesByParent.set(doc.parentId, []);
+            repliesByParent.get(doc.parentId).push(doc);
+          } else {
+            if (!orphanGroups.has(doc.parentId)) orphanGroups.set(doc.parentId, []);
+            orphanGroups.get(doc.parentId).push(doc);
+          }
+        }
+
+        const rootHtml = roots.map((c) => {
+          const replies = repliesByParent.get(c.id) || [];
+          const replyHtml = replies.map(renderReplyCard).join("");
+          return `
+            <div class="p-3.5 rounded-2xl bg-black/30 border border-white/10">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <strong class="text-xs sm:text-sm text-amber-300">${escapeHtml(c.nick)}</strong>
+                <button
+                  type="button"
+                  onclick="window.replyComment('${escapeHtml(c.id)}')"
+                  class="text-xs px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/10 text-slate-200 transition"
+                >
+                  답글
+                </button>
+              </div>
+              <div class="text-xs sm:text-sm text-slate-100 whitespace-pre-wrap break-words">${escapeHtml(c.text)}</div>
+              ${replyHtml}
+            </div>
+          `;
+        });
+
+        const orphanHtml = Array.from(orphanGroups.entries()).map(([parentId, orphanReplies]) => `
+          <div class="p-3.5 rounded-2xl bg-black/25 border border-dashed border-white/15">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-xs text-slate-400 italic">삭제된 댓글에 달린 답글</span>
+              <button
+                type="button"
+                onclick="window.replyComment('${escapeHtml(parentId)}')"
+                class="text-xs px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/10 text-slate-300 transition"
+              >
+                답글
+              </button>
+            </div>
+            ${orphanReplies.map(renderReplyCard).join("")}
+          </div>
+        `);
+
+        const combined = [...rootHtml, ...orphanHtml];
+        if (combined.length === 0) {
+          listEl.innerHTML = `<div class="rounded-2xl bg-black/25 border border-white/10 p-5 text-center text-xs sm:text-sm text-slate-400">아직 댓글이 없습니다. 첫 댓글을 남겨보세요!</div>`;
+          return;
+        }
+        listEl.innerHTML = combined.join("");
+      },
+      () => {
+        setCommentStatus("댓글을 불러오지 못했습니다. Firestore 규칙(Rules)을 확인해 주세요.", true);
+      }
+    );
   </script>
 </body>
 </html>
