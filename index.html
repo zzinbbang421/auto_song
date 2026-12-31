@@ -1394,6 +1394,10 @@
       const testTargetMs = computeTestTargetMs(nowMs, selectedSec);
       setTarget(testTargetMs, '🧪 테스트');
       armTimerWithCue();
+      if (autoSyncEnabled) {
+        hasPreWarmed = true;
+        triggerPreWarmSilent();
+      }
       showAutoDismissToast(`${formatHMS(testTargetMs)}에 가사가 들립니다`);
     });
 
