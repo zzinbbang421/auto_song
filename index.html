@@ -114,17 +114,17 @@
   </style>
 </head>
 <body class="min-h-screen text-slate-100 antialiased relative overflow-x-hidden">
-  <!-- 새해 정각 전용 인사 오버레이 (목표 도달 알림보다 위쪽 레이어) -->
+  <!-- 새해 정각 전용 인사 오버레이 (디데이 타이머 아래 방해 없이 잠깐 표시) -->
   <div
     id="newYearGreetingPopup"
-    class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[10002] floating-popover rounded-2xl px-6 py-4 text-lg sm:text-2xl font-black text-amber-200 border border-amber-300/60 transition-opacity duration-1000 opacity-0 max-w-[calc(100vw-2rem)] text-center pointer-events-none"
+    class="hidden fixed z-[10002] -translate-x-1/2 floating-popover rounded-2xl px-6 py-3.5 text-base sm:text-xl font-black text-amber-200 border border-amber-300/60 transition-opacity duration-[800ms] opacity-0 max-w-[calc(100vw-2rem)] text-center pointer-events-none"
   >
     새해 복 많이 받으세요😊😊!! -불타는고구마
   </div>
 
   <div
     id="testToastPopup"
-    class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[10001] floating-popover rounded-2xl px-6 py-4 text-base sm:text-lg font-bold text-emerald-200 border border-emerald-400/50 transition-opacity duration-300 max-w-[calc(100vw-2rem)] text-center"
+    class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[10001] floating-popover rounded-2xl px-6 py-4 text-base sm:text-lg font-bold text-emerald-200 border border-emerald-400/50 transition-opacity duration-300 max-w-[calc(100vw-2rem)] text-center pointer-events-none"
   >
     <span id="testToastText"></span>
   </div>
@@ -161,7 +161,7 @@
       <div>
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-violet-500/20 text-violet-200 border border-violet-400/30">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          정시 가사 싱크 타이머 · v.1.0.0
+          원하는 시간에 원하는 말듣기 · v.1.0.0
         </div>
         <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white mt-1.5">기념일 가사 타이머</h1>
       </div>
@@ -172,8 +172,8 @@
     </header>
 
     <div id="celebrationBanner" class="hidden glass-panel rounded-2xl p-5 border border-amber-300/40 bg-gradient-to-r from-violet-600/25 via-fuchsia-600/25 to-amber-500/25 text-center">
-      <p id="celebrationTitle" class="text-xl sm:text-2xl font-black text-white"></p>
-      <p id="celebrationLyric" class="text-sm sm:text-base text-amber-200 font-medium mt-1"></p>
+      <p id="celebrationTitle" class="hidden"></p>
+      <p id="celebrationLyric" class="text-lg sm:text-2xl text-amber-200 font-black"></p>
     </div>
 
     <section id="topTimerSection" class="glass-panel rounded-3xl p-5 sm:p-7 space-y-5">
@@ -379,9 +379,9 @@
             <span id="focusShortcutLabel" class="px-2 py-0.5 rounded-full bg-white/10 text-violet-200 text-xs font-semibold">🎆 새해</span>
           </div>
 
-          <div id="focusCelebrationBox" class="hidden rounded-2xl p-4 border border-amber-300/50 bg-gradient-to-r from-violet-600/35 via-fuchsia-600/35 to-amber-500/35 text-center space-y-1.5">
-            <p id="focusCelebrationTitle" class="text-base sm:text-lg font-black text-white"></p>
-            <p id="focusCelebrationLyric" class="text-xs sm:text-sm text-amber-200 font-semibold leading-snug"></p>
+          <div id="focusCelebrationBox" class="hidden rounded-2xl p-4 border border-amber-300/50 bg-gradient-to-r from-violet-600/35 via-fuchsia-600/35 to-amber-500/35 text-center">
+            <p id="focusCelebrationTitle" class="hidden"></p>
+            <p id="focusCelebrationLyric" class="text-sm sm:text-base text-amber-200 font-bold leading-snug"></p>
           </div>
 
           <div class="space-y-1">
@@ -390,7 +390,7 @@
             <div class="font-mono text-base sm:text-lg text-white font-bold" id="focusTargetTime">2027-01-01 00:00:00</div>
           </div>
 
-          <div class="grid grid-cols-4 gap-2">
+          <div id="focusClockGrid" class="grid grid-cols-4 gap-2">
             <div class="rounded-2xl bg-black/35 border border-white/10 p-2.5 text-center">
               <div id="focusDays" class="font-mono text-2xl sm:text-3xl font-bold text-white">00</div>
               <div class="text-[10px] text-slate-400 mt-0.5">일</div>
@@ -503,11 +503,16 @@
       <strong class="text-white text-lg sm:text-xl">📖 빠른 사용법</strong>
       <button id="guideCloseBtn" type="button" class="text-slate-200 hover:text-white px-3 py-1 rounded-xl bg-white/10 text-base font-bold">✕</button>
     </div>
-    <p class="text-sm sm:text-base text-violet-200">
-      <a href="https://m.blog.naver.com/jieungsu/224537453377" target="_blank" rel="noopener noreferrer" class="underline font-semibold text-amber-300 hover:text-amber-200">
-        블로그에서 자세한 설정법 보기
-      </a>
-    </p>
+    <div class="space-y-1.5">
+      <p class="text-sm sm:text-base text-violet-200">
+        <a href="https://m.blog.naver.com/jieungsu/224537453377" target="_blank" rel="noopener noreferrer" class="underline font-semibold text-amber-300 hover:text-amber-200">
+          블로그에서 자세한 설정법 보기
+        </a>
+      </p>
+      <p class="text-lg sm:text-xl font-bold text-amber-200 leading-snug">
+        😒크롬 혹은 사파리 사용을 권장합니다😒
+      </p>
+    </div>
     <ol class="space-y-3.5 list-decimal list-inside text-base sm:text-[17px] leading-relaxed text-slate-100">
       <li>큰 시계나 단축키로 <strong class="text-white">목표 시각</strong>을 맞춥니다.</li>
       <li>유튜브 링크를 넣고 <strong class="text-white">적용</strong>을 누릅니다.</li>
@@ -661,17 +666,36 @@
       return d.getMonth() === 0 && d.getDate() === 1 && d.getHours() === 0 && d.getMinutes() === 0 && d.getSeconds() === 0;
     }
 
+    function positionNewYearGreeting() {
+      const el = document.getElementById('newYearGreetingPopup');
+      if (el.classList.contains('hidden')) return;
+
+      const anchor = isFocusMode
+        ? document.getElementById('focusClockGrid')
+        : document.getElementById('bigClockBox');
+      if (!anchor) return;
+
+      const rect = anchor.getBoundingClientRect();
+      const left = Math.min(Math.max(16, rect.left + rect.width / 2), window.innerWidth - 16);
+      const top = Math.min(rect.bottom + 12, window.innerHeight - el.offsetHeight - 16);
+      el.style.left = `${left}px`;
+      el.style.top = `${Math.max(12, top)}px`;
+    }
+
     function showNewYearGreeting() {
       const el = document.getElementById('newYearGreetingPopup');
       if (newYearHoldTimer) clearTimeout(newYearHoldTimer);
       if (newYearHideTimer) clearTimeout(newYearHideTimer);
+
       el.classList.remove('hidden', 'opacity-0');
       el.classList.add('opacity-100');
+      positionNewYearGreeting();
+
       newYearHoldTimer = setTimeout(() => {
         el.classList.remove('opacity-100');
         el.classList.add('opacity-0');
-        newYearHideTimer = setTimeout(() => el.classList.add('hidden'), 1000);
-      }, 3500);
+        newYearHideTimer = setTimeout(() => el.classList.add('hidden'), 800);
+      }, 2000);
     }
 
     function hideNewYearGreetingImmediate() {
@@ -745,7 +769,10 @@
       isFocusMode = Boolean(enabled);
       document.body.classList.toggle('focus-mode', isFocusMode);
       updateFullscreenButtonUI();
-      setTimeout(positionAutoplayNotice, 50);
+      setTimeout(() => {
+        positionAutoplayNotice();
+        positionNewYearGreeting();
+      }, 50);
     }
 
     function resetFocusStatusUI() {
@@ -834,10 +861,12 @@
     window.addEventListener('resize', () => {
       if (!guidePopover.classList.contains('hidden')) positionGuidePopover();
       positionAutoplayNotice();
+      positionNewYearGreeting();
     });
     window.addEventListener('scroll', () => {
       if (!guidePopover.classList.contains('hidden')) positionGuidePopover();
       positionAutoplayNotice();
+      positionNewYearGreeting();
     }, { passive: true });
     document.addEventListener('click', (e) => {
       if (!guidePopover.classList.contains('hidden') && !guidePopover.contains(e.target) && !guideToggleBtn.contains(e.target)) {
@@ -1373,16 +1402,17 @@
 
       if (diffMs <= 0 && !hasCelebrated) {
         hasCelebrated = true;
-        const titleMsg = '🎉 설정하신 목표 시각에 도달했습니다!';
         const lyricTxt = selectedLyricIdx >= 0 && parsedLyrics[selectedLyricIdx]
           ? `♪ "${parsedLyrics[selectedLyricIdx].text}"`
           : '';
 
-        document.getElementById('celebrationTitle').textContent = titleMsg;
+        document.getElementById('celebrationTitle').textContent = '';
+        document.getElementById('celebrationTitle').classList.add('hidden');
         document.getElementById('celebrationLyric').textContent = lyricTxt;
         document.getElementById('celebrationBanner').classList.remove('hidden');
 
-        document.getElementById('focusCelebrationTitle').textContent = titleMsg;
+        document.getElementById('focusCelebrationTitle').textContent = '';
+        document.getElementById('focusCelebrationTitle').classList.add('hidden');
         document.getElementById('focusCelebrationLyric').textContent = lyricTxt;
         document.getElementById('focusCelebrationBox').classList.remove('hidden');
         document.getElementById('focusStatusBadge').className = 'inline-flex items-center gap-2 text-xs font-bold text-amber-300';
@@ -1392,8 +1422,6 @@
         if (isNewYearTarget()) {
           showNewYearGreeting();
         }
-        showAutoDismissToast(titleMsg, 5000);
-
         if (isArmed) {
           isArmed = false;
           updateArmButtonUI({ keepFocus: true });
