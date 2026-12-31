@@ -566,6 +566,7 @@
     let ytPlayer = null;
     let ytReady = false;
     let ytInitializing = false;
+    let loadedVideoId = '';
 
     function pad(n) { return String(n).padStart(2, '0'); }
 
@@ -917,6 +918,7 @@
 
       ensurePlayerHostElement();
       ytReady = false;
+      loadedVideoId = '';
 
       ytPlayer = new YT.Player('ytPlayer', {
         videoId: pendingVideoId || currentVideoId || DEFAULT_VIDEO_ID,
@@ -937,9 +939,11 @@
               iframe.setAttribute('webkitallowfullscreen', '');
               iframe.setAttribute('allow', 'autoplay; encrypted-media; fullscreen; picture-in-picture');
             }
-            const targetId = pendingVideoId || currentVideoId;
+            const targetId = pendingVideoId || currentVideoId || DEFAULT_VIDEO_ID;
+            loadedVideoId = DEFAULT_VIDEO_ID;
             if (targetId && targetId !== DEFAULT_VIDEO_ID) {
               ytPlayer.cueVideoById({ videoId: targetId, startSeconds: 0 });
+              loadedVideoId = targetId;
             }
             document.getElementById('playerStatus').textContent = '영상 준비됨 (재생 대기)';
           },
@@ -969,11 +973,36 @@
     }, 600);
     setTimeout(() => clearInterval(ytFallbackTimer), 15000);
 
+    function tryUnmuteWithCheck() {
+      try {
+        if (typeof ytPlayer.setVolume === 'function') ytPlayer.setVolume(100);
+        ytPlayer.unMute();
+      } catch (e) {}
+
+      setTimeout(() => {
+        try {
+          const mutedNow = typeof ytPlayer.isMuted === 'function' ? ytPlayer.isMuted() : false;
+          const volNow = typeof ytPlayer.getVolume === 'function' ? ytPlayer.getVolume() : 100;
+          if (mutedNow || volNow === 0) {
+            document.getElementById('autoplayNotice').classList.remove('hidden');
+          } else {
+            document.getElementById('autoplayNotice').classList.add('hidden');
+          }
+        } catch (e) {}
+      }, 350);
+    }
+
     function triggerPreWarmSilent() {
       if (!ytReady || !ytPlayer || !currentVideoId) return;
       try {
         ytPlayer.mute();
-        ytPlayer.loadVideoById({ videoId: currentVideoId, startSeconds: 0 });
+        if (loadedVideoId !== currentVideoId) {
+          ytPlayer.loadVideoById({ videoId: currentVideoId, startSeconds: 0 });
+          loadedVideoId = currentVideoId;
+        } else {
+          ytPlayer.seekTo(0, true);
+          ytPlayer.playVideo();
+        }
       } catch (e) {}
     }
 
@@ -983,8 +1012,20 @@
         showAlertModal('영상이 아직 없어요', '유튜브 링크를 넣고 [적용]을 먼저 눌러주세요.', 'no-video');
         return;
       }
-      ytPlayer.unMute();
-      ytPlayer.loadVideoById({ videoId: currentVideoId, startSeconds: 0 });
+
+      const canReuseSession = loadedVideoId === currentVideoId && hasPreWarmed;
+      if (canReuseSession) {
+        try {
+          ytPlayer.seekTo(0, true);
+          ytPlayer.playVideo();
+        } catch (e) {}
+      } else {
+        ytPlayer.loadVideoById({ videoId: currentVideoId, startSeconds: 0 });
+        loadedVideoId = currentVideoId;
+      }
+
+      tryUnmuteWithCheck();
+
       setTimeout(() => {
         try {
           if (ytPlayer.getPlayerState() !== YT.PlayerState.PLAYING) {
@@ -1001,8 +1042,15 @@
         showAlertModal('영상이 아직 없어요', '먼저 유튜브 링크를 넣고 [적용]을 눌러주세요.', 'manual-no-video');
         return;
       }
-      ytPlayer.unMute();
-      ytPlayer.loadVideoById({ videoId: currentVideoId, startSeconds: Math.max(0, selectedSec) });
+      const targetSec = Math.max(0, selectedSec);
+      if (loadedVideoId === currentVideoId) {
+        ytPlayer.seekTo(targetSec, true);
+        ytPlayer.playVideo();
+      } else {
+        ytPlayer.loadVideoById({ videoId: currentVideoId, startSeconds: targetSec });
+        loadedVideoId = currentVideoId;
+      }
+      tryUnmuteWithCheck();
     }
 
     function renderLyrics() {
@@ -1335,8 +1383,9 @@
       hasPreWarmed = false;
       hasTriggeredPlay = false;
       updateArmButtonUI();
-      if (ytReady && ytPlayer && currentVideoId) {
+      if (ytReady && ytPlayer && currentVideoId && loadedVideoId !== currentVideoId) {
         ytPlayer.cueVideoById({ videoId: currentVideoId, startSeconds: 0 });
+        loadedVideoId = currentVideoId;
       }
     }
 
@@ -1366,6 +1415,7 @@
 
     document.getElementById('unmuteNowBtn').addEventListener('click', () => {
       if (ytReady && ytPlayer) {
+        if (typeof ytPlayer.setVolume === 'function') ytPlayer.setVolume(100);
         ytPlayer.unMute();
         ytPlayer.playVideo();
       }
@@ -1386,6 +1436,7 @@
       hasTriggeredPlay = false;
       if (ytReady && ytPlayer) {
         ytPlayer.cueVideoById({ videoId: vid, startSeconds: 0 });
+        loadedVideoId = vid;
         document.getElementById('playerStatus').textContent = '영상 준비됨 (재생 대기)';
         setTimeout(() => syncTitleToLrclib(true), 1000);
       } else {
